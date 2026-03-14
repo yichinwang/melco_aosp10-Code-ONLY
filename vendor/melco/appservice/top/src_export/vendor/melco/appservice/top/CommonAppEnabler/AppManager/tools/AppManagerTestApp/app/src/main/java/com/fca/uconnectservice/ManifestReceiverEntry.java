@@ -1,0 +1,1 @@
+../../../../../../../../../interface/java/com/fca/uconnectservice/ManifestReceiverEntry.java

@@ -1,0 +1,18 @@
+/*
+ * COPYRIGHT (C) 2018 MITSUBISHI ELECTRIC CORPORATION
+ * ALL RIGHTS RESERVED
+ */
+
+package com.mitsubishielectric.ahu.appservice.ota.rb.smm;
+
+public enum ESmmEventType {
+
+    B2D_USER_SESSION_TRIGGERED,
+    B2D_DM_ABORTED_UI,
+    B2D_DM_ERROR_UI,
+    B2D_SCOMO_DL_CONFIRM_UI,
+    B2D_SET_DL_COMPLETED_ICON,
+    B2D_SCOMO_DL_PROGRESS,
+    B2D_SCOMO_DL_CANCELED_UI,
+    B2D_SCOMO_INS_CONFIRM_UI,
+}

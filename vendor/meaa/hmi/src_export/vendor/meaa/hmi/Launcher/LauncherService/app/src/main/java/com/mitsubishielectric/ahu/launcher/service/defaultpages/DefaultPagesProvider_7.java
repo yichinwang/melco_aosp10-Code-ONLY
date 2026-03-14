@@ -1,0 +1,40 @@
+/*
+ * COPYRIGHT (C) 2020 MITSUBISHI ELECTRIC CORPORATION
+ * ALL RIGHTS RESERVED
+ */
+package com.mitsubishielectric.ahu.launcher.service.defaultpages;
+
+import com.mitsubishielectric.ahu.launcher.lib.common.data.widget.widgettype.appwidgettype.AppWidgetTypeRepository;
+import com.mitsubishielectric.ahu.launcher.lib.common.domain.page.model.PageFactory;
+import com.mitsubishielectric.ahu.launcher.lib.common.domain.page.model.PageLayoutType;
+import com.mitsubishielectric.ahu.launcher.lib.common.domain.widget.model.WidgetFactory;
+import com.mitsubishielectric.ahu.launcher.lib.common.domain.widget.widgettype.DefinedWidgetType;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Created by Dmytro Morozov (dmytro.s.morozov@globallogic.com) on 08.04.20
+ */
+public class DefaultPagesProvider_7 extends DefaultPagesProvider {
+
+    DefaultPagesProvider_7(PageFactory pageFactory, WidgetFactory widgetFactory,
+                           AppWidgetTypeRepository appWidgetTypeRepository) {
+        super(pageFactory, widgetFactory, appWidgetTypeRepository);
+    }
+
+    @Override
+    protected PageLayoutType getPageLayoutType() {
+        return PageLayoutType.LAYOUT_50x50;
+    }
+
+    @Override
+    protected List<DefinedWidgetType> getWidgetTypesWithNavi() {
+        return new ArrayList<>(Arrays.asList(DefinedWidgetType.NAVI, DefinedWidgetType.MEDIA));
+    }
+
+    protected List<DefinedWidgetType> getWidgetTypesFallback() {
+        return new ArrayList<>(Arrays.asList(DefinedWidgetType.MEDIA, DefinedWidgetType.PHONE_RECENTS));
+    }
+}

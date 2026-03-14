@@ -1,0 +1,44 @@
+/**
+ * @file        DisplayModeGetRequestCommand.java
+ * @brief       This class inherits the functionality of AbstractCommand class and is used to
+ *              generate command related to Display Mode Get Request.
+ * @copyright   COPYRIGHT (C) 2018 MITSUBISHI ELECTRIC CORPORATION
+ *              ALL RIGHTS RESERVED
+ * @author      Jayadev
+ */
+
+package com.mitsubishielectric.ahu.appservice.systemsettingservice.data.systemsetting.vsmreqres;
+
+import static com.mitsubishielectric.ahu.lib.utilities.logutils.TraceLog.entryLog;
+import static com.mitsubishielectric.ahu.lib.utilities.logutils.TraceLog.exitLog;
+
+import android.os.Parcel;
+
+import com.mitsubishielectric.ahu.appservice.systemsettingservice.data.cpucom.AbstractCommand;
+import com.mitsubishielectric.ahu.appservice.systemsettingservice.data.cpucom.VCpuCommands;
+
+
+/**
+ * @brief This class inherits the functionality of AbstractCommand class and is used to generate
+ *        command related to Display Mode Get Request.
+ */
+public class DisplayModeGetRequestCommand extends AbstractCommand {
+
+    /**
+     * @brief Parameterized constructor
+     * @param in : Parcel type
+     */
+    protected DisplayModeGetRequestCommand(Parcel in) {
+        super(in);
+    }
+
+    /**
+     * @brief constructor
+     */
+    public DisplayModeGetRequestCommand() {
+        entryLog();
+        super.setCmd(VCpuCommands.CMD_SYSTEM_SETTING);
+        super.setSubCmd(VCpuCommands.SUBCMD_DISPLAY_MODE_GET_REQUEST);
+        exitLog();
+    }
+}

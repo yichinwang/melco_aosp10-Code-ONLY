@@ -1,0 +1,284 @@
+/**
+ * @file        TabItemView.java
+ * @brief       This class creates a tab view to work with multipager
+ * @copyright   COPYRIGHT (C) 2018 MITSUBISHI ELECTRIC CORPORATION
+ *              ALL RIGHTS RESERVED
+ * @author      Suresh Kispotta
+ */
+
+package com.mitsubishielectric.ahu.app.climate.common.components.wl;
+
+import android.content.Context;
+import android.util.AttributeSet;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+
+import com.mitsubishielectric.ahu.app.climate.R;
+import com.mitsubishielectric.ahu.app.climate.common.constant.Constants;
+import com.mitsubishielectric.ahu.lib.commoncomponents.common.CommonControlConstants;
+import com.mitsubishielectric.ahu.lib.commoncomponents.common.CommonControlLoggerConstants;
+import com.mitsubishielectric.ahu.lib.utilities.logutils.LogUtility;
+import com.mitsubishielectric.ahu.lib.utilities.logutils.TraceLog;
+
+
+
+/**
+ * @brief This class is used create single tab item in tab view.
+ */
+public class WlTabItemView extends LinearLayout implements View.OnClickListener, View.OnTouchListener {
+
+    /**
+     * Variable to keep tab position.
+     */
+    private int mIndex = CommonControlConstants.INVALID_PAGE;
+
+    /**
+     * Variable to keep tab title.
+     */
+    private String mTabTitle = "";
+
+    /**
+     * TextView holding tab title.
+     */
+    private TextView mTabTextView;
+
+    /**
+     * ImageView representing active tab strip.
+     */
+    private ImageView mTabStrip;
+
+    /**
+     * Parent view containing tab item.
+     */
+    private WlTabView mParentView;
+
+    /**
+     * Logger instance
+     */
+    private LogUtility mLogUtility;
+
+    /**
+     * variable to know the status of the tab.Either tab is enabled or disabled
+     * status -True if tab is enabled , False otherwise
+     */
+    private boolean mTabStatus = true;
+
+    /**
+     * @brief Constructor for TabItemView.
+     * @param context : application context.
+     */
+    public WlTabItemView(Context context) {
+        this(context, null);
+    }
+
+    /**
+     * @brief Constructor for TabItemView.
+     * @param context : Application context.
+     * @param attrs : Layout attributes.
+     */
+    public WlTabItemView(Context context, @Nullable AttributeSet attrs) {
+        this(context, attrs, null);
+    }
+
+    /**
+     * @brief Constructor for TabItemView.
+     * @param context : Application context.
+     * @param attrs : Layout attributes.
+     * @param tabTitle : Title for tab item.
+     */
+    public WlTabItemView(Context context, @Nullable AttributeSet attrs,
+                         @Nullable String tabTitle) {
+        this(context, attrs, null, tabTitle, -1);
+    }
+
+    /**
+     * @brief Constructor for TabItemView.
+     * @param context : Application context.
+     * @param attrs : Layout attributes.
+     * @param tabTitle : Title for tab item.
+     * @param parentView : Parent View of TabItem
+     * @param index : Index of tab item
+     */
+    public WlTabItemView(Context context, @Nullable AttributeSet attrs, WlTabView parentView,
+                         String tabTitle, int index) {
+        super(context, attrs);
+        mLogUtility = LogUtility.getLogUtilityInstance(Constants.COMFORT_LOGGER_ID);
+        TraceLog.entryLog();
+        if (parentView != null) {
+            mParentView = parentView;
+        }
+        setIndex(index);
+        if (tabTitle != null) {
+            setTabTitle(tabTitle);
+        }
+        LayoutInflater inflater =
+                (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        inflater.inflate(R.layout.pagergroupview_wl_tab_view,
+                this, true);
+        mTabTextView = getChildAt(0)
+                .findViewById(R.id.text_tab_item);
+        mTabStrip = getChildAt(0)
+                .findViewById(R.id.image_tab_strip);
+        if (mTabTextView != null) {
+            mTabTextView.setText(mTabTitle);
+        }
+        if (mTabStrip != null) {
+            mTabStrip.setVisibility(INVISIBLE);
+            mTabStrip.invalidate();
+        }
+        setOnClickListener(this);
+        setOnTouchListener(this);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Function know whether a tab is enabled or disabled.
+     * @return boolean : True tab if is enabled , False otherwise.
+     */
+    @Override
+    public boolean isEnabled() {
+        return mTabStatus;
+    }
+
+    /**
+     * @brief Function for enabling/disabling the tab.
+     * @param isEnabled : True to enable tab, False for disabling tab.
+     */
+    @Override
+    public void setEnabled(boolean isEnabled) {
+        this.mTabStatus = isEnabled;
+        setAlpha(isEnabled ? CommonControlConstants.AVAILABLE_TAB_ALPHA
+                : CommonControlConstants.UNAVAILABLE_TAB_ALPHA);
+    }
+
+    /**
+     * @brief Function to get index of tab item.
+     * @return int : index of tab item.
+     */
+    public int getIndex() {
+        return mIndex;
+    }
+
+    /**
+     * @brief Function to set index of tab item.
+     * @param index : index of tab item.
+     */
+    public void setIndex(int index) {
+        if (index >= CommonControlConstants.FIRST_PAGE) {
+            mIndex = index;
+        } else {
+            mIndex = CommonControlConstants.INVALID_PAGE;
+        }
+    }
+
+    /**
+     * @brief Function to get Tab title.
+     * @return String : tab title.
+     */
+    public String getTabTitle() {
+        String tabTitle = CommonControlConstants.EMPTY_STRING;
+        if (mTabTitle != null && !mTabTitle.isEmpty()) {
+            tabTitle = mTabTitle;
+        }
+        return tabTitle;
+    }
+
+    /**
+     * @brief Function to set Tab title.
+     * @param tabTitle : Tab title to set.
+     */
+    public final void setTabTitle(String tabTitle) {
+        if (tabTitle != null && !tabTitle.isEmpty()) {
+            mTabTitle = tabTitle;
+        }
+        if (mTabTextView != null) {
+            mTabTextView.setText(mTabTitle);
+        }
+    }
+
+    /**
+     * @brief Function for getting tab selected status.
+     * @return boolean : True if tab selected, False otherwise.
+     */
+    public boolean getSelectedStatus() {
+        boolean selectedStatus = false;
+        if (mTabStrip != null) {
+            selectedStatus = mTabStrip.getVisibility() == VISIBLE;
+        }
+        return selectedStatus;
+    }
+
+    /**
+     * @brief Function for setting tab status.
+     * @param selectedStatus : True tab is selected, False otherwise.
+     */
+    public void setSelectedStatus(boolean selectedStatus) {
+        if (mTabStrip != null) {
+            mTabStrip.setVisibility(selectedStatus ? VISIBLE : INVISIBLE);
+            mTabStrip.invalidate();
+        }
+    }
+
+    /**
+     * @brief OnClick event for TabItem.
+     * @param tabItemView : View on which click action is triggered.
+     */
+    @Override
+    public void onClick(View tabItemView) {
+        if (mParentView != null) {
+            mParentView.tabSelected(this);
+            mLogUtility.info(CommonControlLoggerConstants.TAB_ITEM_VIEW_BUTTON_CLICK, mIndex);
+        }
+    }
+
+
+    /**
+     * @brief onTouch event for TabItem.
+     * @param tabItemView : View on which motion event is triggered.
+     */
+    @Override
+    public boolean onTouch(View tabItemView, MotionEvent me) {
+        if (mParentView != null) {
+            mParentView.tabTouched(this);
+        }
+        return false;
+    }
+
+    /**
+     * Return the whether the tab is enabled or disabled
+     * @return : Tab status. boolean : True if tab is enabled , False otherwise.
+     */
+    public boolean getTabStatus() {
+        return this.mTabStatus;
+    }
+
+    /**
+     * @brief Function for getting tab selected status.
+     * @return boolean : True if tab selected, False otherwise.
+     */
+    public int getTitleRight() {
+        int right = 0;
+        if (mTabTextView != null) {
+            right = mTabTextView.getRight();
+        }
+        return right;
+    }
+
+    /**
+     * @brief Function to get left position of textView in TabItemView
+     * @return int : Returns left position of textView in TabItemView
+     */
+    public int getTitleLeft() {
+        int left = 0;
+        if (mTabTextView != null) {
+            left = mTabTextView.getLeft();
+        }
+        return left;
+    }
+}

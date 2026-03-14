@@ -1,0 +1,152 @@
+/*
+ * COPYRIGHT (C) 2019 MITSUBISHI ELECTRIC CORPORATION
+ * ALL RIGHTS RESERVED
+ */
+
+package com.mitsubishielectric.ahu.appservice.fcavariantinfoservice;
+
+import java.util.Map;
+import java.util.HashMap;
+
+public final class FcaVariantInfoServiceLog {
+
+    public static final int FUNC_ID = 1156;
+
+    public static final int LOG_ID_ON_CREATE = 1;
+    public static final int LOG_ID_ON_DESTROY = 2;
+    public static final int LOG_ID_ON_START_COMMAND = 3;
+    public static final int LOG_ID_ON_BIND = 4;
+    public static final int LOG_ID_ESM_BIND_FAILED = 5;
+    public static final int LOG_ID_ESM_CONNECTED = 6;
+    public static final int LOG_ID_ESM_CONNECTED_NULL = 7;
+    public static final int LOG_ID_ESM_DISCONNECTED = 8;
+    public static final int LOG_ID_VCS_CONNECTED_NULL = 9;
+    public static final int LOG_ID_CAN_ARCHI = 10;
+    public static final int LOG_ID_CLUSTER_DISPLAY_TYPE = 11;
+    public static final int LOG_ID_OS_VERSION = 12;
+    public static final int LOG_ID_PROXI_MARKET_AREA = 13;
+    public static final int LOG_ID_PROXI_COUNTRY_CODE = 14;
+    public static final int LOG_ID_ACCESSORY_MODEL_NUMBER = 15;
+    public static final int LOG_ID_UPDATE_PKG_VERSION = 16;
+    public static final int LOG_ID_DEVICE_TYPE_TBM = 17;
+    public static final int LOG_ID_PROXI_GPS_PRESENCE = 18;
+    public static final int LOG_ID_GET_VIN = 19;
+    public static final int LOG_ID_PLAY_TONE = 20;
+    public static final int LOG_ID_HU_PART_NUMBER = 21;
+    public static final int LOG_ID_HU_SERIAL_NUMBER = 22;
+    public static final int LOG_ID_PHONESERVICE_BIND_FAILED = 23;
+    public static final int LOG_ID_PHONESERVICE_CONNECTED = 24;
+    public static final int LOG_ID_PHONESERVICE_CONNECTED_NULL = 25;
+    public static final int LOG_ID_PHONESERVICE_DISCONNECTED = 26;
+    public static final int LOG_ID_GET_ECALL_PHONE_NUMBER = 27;
+    public static final int LOG_ID_SW_UPDATE_STATUS = 28;
+    public static final int LOG_ID_ISMSERVICE_BIND_FAILED = 29;
+    public static final int LOG_ID_ISMSERVICE_CONNECTED = 30;
+    public static final int LOG_ID_ISMSERVICE_CONNECTED_NULL = 31;
+    public static final int LOG_ID_ISMSERVICE_DISCONNECTED = 32;
+    public static final int LOG_ID_ISMSERVICE_CANNOT_SUBSCRIBE = 33;
+    public static final int LOG_ID_AUDIO_CONNECTED_NULL = 34;
+    public static final int LOG_ID_CPU_CONNECTED_NULL = 35;
+    public static final int LOG_ID_TIMER_EXPIRED = 36;
+    public static final int LOG_ID_TIMER_FINISHED_BEFORE_EXPIRED = 37;
+    public static final int LOG_ID_THREAD_INTERRUPTED = 38;
+    public static final int LOG_ID_SAM_DISABLED = 39;
+    public static final int LOG_ID_SAM_ENABLED = 40;
+    public static final int LOG_ID_EXCEPTION = 41;
+    public static final int LOG_ID_CAN_ARCHI_ERROR = 42;
+    public static final int LOG_ID_TBM_PRESENT_KEY_NULL = 43;
+    public static final int LOG_ID_TBM_PRESENT_BYTE_READ_ERROR = 44;
+    public static final int LOG_ID_DEFAULT_VIN_RECEIVED = 45;
+    public static final int LOG_ID_NULL_VIN_RETURNED = 46;
+    public static final int LOG_ID_VEHICLE_LINE_READ_ERROR = 47;
+    public static final int LOG_ID_VEHICLE_LINE_READ_SUCCESS = 48;
+    public static final int LOG_ID_GPS_PRESENT_KEY_NULL = 49;
+    public static final int LOG_ID_GPS_PRESENT_BYTE_READ_ERROR = 50;
+    public static final int LOG_ID_PLATFORM_VARIANT_COUNTRY_KEY_NULL = 51;
+    public static final int LOG_ID_PLATFORM_VARIANT_COUNTRY_PROXY_ERROR = 52;
+    public static final int LOG_ID_PLATFORM_VARIANT_MARKET_NULL = 53;
+    public static final int LOG_ID_HU_PART_NUMBER_COUNTRY_KEY_NULL = 54;
+    public static final int LOG_ID_HU_PART_NUMBER_COUNTRY_PROXY_ERROR = 55;
+    public static final int LOG_ID_HU_PART_NUMBER_MARKET_NULL = 56;
+    public static final int LOG_ID_HU_PART_NUMBER_PROXY_ERROR = 57;
+    public static final int LOG_ID_GET_VIN_REQUESTED = 58;
+    public static final int LOG_ID_RECEIVED_VIN = 59;
+    public static final int LOG_ID_SYSTEM_STATE = 60;
+    public static final int LOG_ID_NAV_PRESENT = 61;
+    public static final int LOG_ID_VID_IS_NOT_BINDED = 62;
+    public static final int LOG_ID_VID_ERR = 63;
+    public static final int LOG_ID_UPDATE_BINDER_UNKNOWN_CLASS_NAME = 64;
+    public static final int LOG_ID_INIT_MANAGER = 65;
+    public static final int LOG_ID_UNINIT_MANAGER = 66;
+
+    static final Map<Integer, String> logMessageFormats;
+    static {
+        logMessageFormats = new HashMap();
+        logMessageFormats.put(LOG_ID_ON_CREATE, "onCreate()\n");
+        logMessageFormats.put(LOG_ID_ON_DESTROY, "onDestroy()\n");
+        logMessageFormats.put(LOG_ID_ON_START_COMMAND, "onStartCommand(): flags: %x\n");
+        logMessageFormats.put(LOG_ID_ON_BIND, "onBind()\n");
+        logMessageFormats.put(LOG_ID_ESM_BIND_FAILED, "ESM Bind failed\n");
+        logMessageFormats.put(LOG_ID_ESM_CONNECTED, "ESM connected\n");
+        logMessageFormats.put(LOG_ID_ESM_CONNECTED_NULL, "ESM connected binder=null\n");
+        logMessageFormats.put(LOG_ID_ESM_DISCONNECTED, "ESM disconnected\n");
+        logMessageFormats.put(LOG_ID_VCS_CONNECTED_NULL, "VCS connected binder=null\n");
+        logMessageFormats.put(LOG_ID_CAN_ARCHI, "getByte CAN_ARCHI = %x\n");
+        logMessageFormats.put(LOG_ID_CLUSTER_DISPLAY_TYPE, "getByte PROXI_CLUSTER_DISPLAY_TYPE = %x\n");
+        logMessageFormats.put(LOG_ID_OS_VERSION, "OS version =%s\n");
+        logMessageFormats.put(LOG_ID_PROXI_MARKET_AREA, "getByte PROXI_MARKET_AREA = %x\n");
+        logMessageFormats.put(LOG_ID_PROXI_COUNTRY_CODE, "getByte PROXI_COUNTRY_CODE = %x\n");
+        logMessageFormats.put(LOG_ID_ACCESSORY_MODEL_NUMBER, "getString ACCESSORY_MODEL_NUMBER = %s\n");
+        logMessageFormats.put(LOG_ID_UPDATE_PKG_VERSION, "getByteArray UPDATE_PKG_VERSION = %s\n");
+        logMessageFormats.put(LOG_ID_DEVICE_TYPE_TBM, "getByte DEVICE_TYPE.TBM = %x\n");
+        logMessageFormats.put(LOG_ID_PROXI_GPS_PRESENCE, "getByte PROXI_GPS_PRESENCE = %x\n");
+        logMessageFormats.put(LOG_ID_GET_VIN, "getVIN = %s\n");
+        logMessageFormats.put(LOG_ID_PLAY_TONE, "playTone(int)\n");
+        logMessageFormats.put(LOG_ID_HU_PART_NUMBER, "getHUPartNumber %s\n");
+        logMessageFormats.put(LOG_ID_HU_SERIAL_NUMBER, "getString ECUSERIALNUMBER = %s\n");
+        logMessageFormats.put(LOG_ID_PHONESERVICE_BIND_FAILED, "Phone Service Bind failed\n");
+        logMessageFormats.put(LOG_ID_PHONESERVICE_CONNECTED, "Phone Service connected\n");
+        logMessageFormats.put(LOG_ID_PHONESERVICE_CONNECTED_NULL, "Phone Service connected binder=null\n");
+        logMessageFormats.put(LOG_ID_PHONESERVICE_DISCONNECTED, "Phone Service disconnected\n");
+        logMessageFormats.put(LOG_ID_GET_ECALL_PHONE_NUMBER, "ECall phone number = %s:\n");
+        logMessageFormats.put(LOG_ID_SW_UPDATE_STATUS, "getByte SW_UPDATE_STATUS = %x\n");
+        logMessageFormats.put(LOG_ID_ISMSERVICE_BIND_FAILED, "ISM Service Bind failed\n");
+        logMessageFormats.put(LOG_ID_ISMSERVICE_CONNECTED, "ISM Service connected\n");
+        logMessageFormats.put(LOG_ID_ISMSERVICE_CONNECTED_NULL, "ISM Service connected binder=null\n");
+        logMessageFormats.put(LOG_ID_ISMSERVICE_DISCONNECTED, "ISM Service disconnected\n");
+        logMessageFormats.put(LOG_ID_ISMSERVICE_CANNOT_SUBSCRIBE, "Cannot subscribe for FOTA update notifications\n");
+        logMessageFormats.put(LOG_ID_AUDIO_CONNECTED_NULL, "AUDIO connected binder=null\n");
+        logMessageFormats.put(LOG_ID_CPU_CONNECTED_NULL, "CPU connected binder=null\n");
+        logMessageFormats.put(LOG_ID_TIMER_EXPIRED, "Timer expired");
+        logMessageFormats.put(LOG_ID_TIMER_FINISHED_BEFORE_EXPIRED, "Timer finished before expired");
+        logMessageFormats.put(LOG_ID_THREAD_INTERRUPTED, "Thread interrupted");
+        logMessageFormats.put(LOG_ID_SAM_DISABLED, "SAM status receied = false\n");
+        logMessageFormats.put(LOG_ID_SAM_ENABLED, "SAM status receied = true\n");
+        logMessageFormats.put(LOG_ID_EXCEPTION, "Exception message = %s:\n");
+        logMessageFormats.put(LOG_ID_CAN_ARCHI_ERROR, "Get CAN_ARCHI failed\n");
+        logMessageFormats.put(LOG_ID_TBM_PRESENT_KEY_NULL, "TBM present proxi key is null\n");
+        logMessageFormats.put(LOG_ID_TBM_PRESENT_BYTE_READ_ERROR, "TBM present proxi byte read error\n");
+        logMessageFormats.put(LOG_ID_DEFAULT_VIN_RECEIVED, "Default VIN received\n");
+        logMessageFormats.put(LOG_ID_NULL_VIN_RETURNED, "NULL VIN returned\n");
+        logMessageFormats.put(LOG_ID_VEHICLE_LINE_READ_ERROR, "VehicleLine read error\n");
+        logMessageFormats.put(LOG_ID_VEHICLE_LINE_READ_SUCCESS, "VehicleLine read success: %d\n");
+        logMessageFormats.put(LOG_ID_GPS_PRESENT_KEY_NULL, "GPS present proxi key is null\n");
+        logMessageFormats.put(LOG_ID_GPS_PRESENT_BYTE_READ_ERROR, "GPS present proxi byte read error\n");
+        logMessageFormats.put(LOG_ID_PLATFORM_VARIANT_COUNTRY_KEY_NULL, "PlatformVariant country code proxi key null\n");
+        logMessageFormats.put(LOG_ID_PLATFORM_VARIANT_COUNTRY_PROXY_ERROR, "PlatformVariant read country code from proxi error\n");
+        logMessageFormats.put(LOG_ID_PLATFORM_VARIANT_MARKET_NULL, "PlatformVariant get market configuration error\n");
+        logMessageFormats.put(LOG_ID_HU_PART_NUMBER_COUNTRY_KEY_NULL, "HUPartNumber country code proxi key null\n");
+        logMessageFormats.put(LOG_ID_HU_PART_NUMBER_COUNTRY_PROXY_ERROR, "HUPartNumber read country code from proxi error\n");
+        logMessageFormats.put(LOG_ID_HU_PART_NUMBER_MARKET_NULL, "HUPartNumber get market configuration error\n");
+        logMessageFormats.put(LOG_ID_HU_PART_NUMBER_PROXY_ERROR, "HUPartNumber HU part number proxy read error\n");
+        logMessageFormats.put(LOG_ID_GET_VIN_REQUESTED, "getVIN requested\n");
+        logMessageFormats.put(LOG_ID_RECEIVED_VIN, "Received VIN = %s\n");
+        logMessageFormats.put(LOG_ID_SYSTEM_STATE, "System state = %s\n");
+        logMessageFormats.put(LOG_ID_NAV_PRESENT, "IsNavPresent %s\n");
+        logMessageFormats.put(LOG_ID_VID_IS_NOT_BINDED, "VehicleInfoDaemon is not binded\n");
+        logMessageFormats.put(LOG_ID_VID_ERR, "VehicleInfoDaemon has returned error on getXXX request. err_code = %d; signal = %s; message = %s; channel = %s\n");
+        logMessageFormats.put(LOG_ID_UPDATE_BINDER_UNKNOWN_CLASS_NAME, "updateBinder: unknown class name %s\n");
+        logMessageFormats.put(LOG_ID_INIT_MANAGER, "initManager: %s\n");
+        logMessageFormats.put(LOG_ID_UNINIT_MANAGER, "uninitManager: %s\n");
+    }
+}

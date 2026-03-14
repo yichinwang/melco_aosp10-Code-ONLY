@@ -1,0 +1,28 @@
+package com.mitsubishielectric.ahu.appservice.ota.common.unpacker;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+public class HeaderSectionTest {
+
+    @Test
+    public void parse() {
+        JSONObject object = mock(JSONObject.class);
+        HeaderSection instance = new HeaderSection();
+        try {
+            when(object.getJSONArray("Package_member")).thenReturn(new JSONArray());
+            instance.parse(object);
+            verify(object, times(1)).getJSONArray("Package_member");
+        } catch (JSONException ec) {
+            fail("JSONException");
+        }
+    }
+}

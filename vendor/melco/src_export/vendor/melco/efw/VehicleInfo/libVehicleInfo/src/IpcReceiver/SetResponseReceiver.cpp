@@ -1,0 +1,101 @@
+/*
+ * COPYRIGHT (C) 2019 MITSUBISHI ELECTRIC CORPORATION
+ * ALL RIGHTS RESERVED
+ */
+
+#include "SetResponseReceiver.h"
+#include <SetResponse.h>
+#include <VimConst.h>
+#include <libVehicleInfoLog.h>
+
+namespace com {
+namespace mitsubishielectric {
+namespace ahu {
+namespace vehicleinfo {
+namespace lib {
+using namespace common;
+
+void SetResponseReceiver::onReceive(common::MessageType messageType,
+                                    const std::vector<uint8_t>& data)
+{
+    if (messageType == MessageType::SET_RESPONSE) {
+        SetResponse sr;
+        deserialize(data, sr);
+        handleResponse(sr);
+    }
+    else {
+        MLOGW(LogFuncId::VIL, LogId::SetResponseReceiver_invalidMessageType,
+              static_cast<int>(messageType));
+    }
+}
+
+void SetResponseReceiver::initResult(int requestId)
+{
+    mFutures.emplace(requestId, makeResponseFuture(requestId));
+}
+
+common::SetResponseStatus SetResponseReceiver::getResult(int requestId)
+{
+    SetResponseStatus result = SetResponseStatus::SET_RESPONSE_TIMEOUT;
+    auto future = getFuture(requestId);
+    if (future != mFutures.end()) {
+        std::future_status status = future->second.wait_for(DAEMON_RESPONSE_TIMEOUT);
+        if (status == std::future_status::ready) {
+            result = future->second.get();
+        }
+        else {
+            removeResponseOnTimeout(requestId);
+        }
+        removeFuture(requestId);
+    }
+    else {
+        MLOGW(LogFuncId::VIL, LogId::SetResponseReceiver_future_requestIdNotFound,
+              static_cast<int>(requestId));
+    }
+    return result;
+}
+
+void SetResponseReceiver::handleResponse(const common::SetResponse& response)
+{
+    std::lock_guard<std::mutex> lock(mMutex);
+    auto it = mResponses.find(response.mRequest);
+    if (it != mResponses.end()) {
+        it->second.set_value(response.mStatus);
+        mResponses.erase(it);
+    }
+    else {
+        MLOGW(LogFuncId::VIL, LogId::SetResponseReceiver_requestIdNotFound, response.mRequest);
+    }
+}
+
+std::future<common::SetResponseStatus> SetResponseReceiver::makeResponseFuture(int requestId)
+{
+    std::lock_guard<std::mutex> lock(mMutex);
+    return mResponses[requestId].get_future();
+}
+
+void SetResponseReceiver::removeResponseOnTimeout(int requestId)
+{
+    std::lock_guard<std::mutex> lock(mMutex);
+    mResponses[requestId].set_value({});
+    mResponses.erase(requestId);
+    MLOGW(LogFuncId::VIL, LogId::SetResponseReceiver_daemonResponseTimeout);
+}
+
+void SetResponseReceiver::removeFuture(int requestId)
+{
+    std::lock_guard<std::mutex> lock(mMutex);
+    mFutures.erase(requestId);
+}
+
+future_map_set_iterator SetResponseReceiver::getFuture(int requestId)
+{
+    std::lock_guard<std::mutex> lock(mMutex);
+    return mFutures.find(requestId);
+}
+
+}  // namespace lib
+}  // namespace vehicleinfo
+}  // namespace ahu
+}  // namespace mitsubishielectric
+}  // namespace com

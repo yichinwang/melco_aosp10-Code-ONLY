@@ -1,0 +1,97 @@
+/*
+ * COPYRIGHT (C) 2019 MITSUBISHI ELECTRIC CORPORATION
+ * ALL RIGHTS RESERVED
+ */
+
+package com.mitsubishielectric.ahu.textviewsupportlib;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import androidx.annotation.NonNull;
+import android.util.AttributeSet;
+import android.view.View;
+import android.widget.RemoteViews;
+import android.widget.TextView;
+
+import java.util.Map;
+
+import com.mitsubishielectric.ahu.viewsupportlib.R1ThemeEntity;
+
+/**
+ * Created by Oleksandr Strelchuk on 15.08.18.
+ *
+ * This TextView is used to log and store some info when truncation
+ * of text is occurred.
+ */
+@RemoteViews.RemoteView
+public class R1TextView extends TextView implements R1TextViewSupport, R1ThemeEntity {
+
+    private TextReporter mTextReporter;
+
+    public R1TextView(Context context) {
+        super(context);
+        init(context);
+    }
+
+    public R1TextView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        init(context);
+        parseAttributes(attrs);
+    }
+
+    public R1TextView(Context context, AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+        init(context);
+        parseAttributes(attrs);
+    }
+
+    @Override
+    public void parseAttributes(AttributeSet attrs) {
+        R1ThemeEntity.super.parseAttributes(attrs);
+        mTextReporter.parseAttributes(attrs);
+    }
+
+    private void init(Context context) {
+        mTextReporter = new TextReporter(context, this);
+    }
+
+    @Override
+    protected final void onDraw(Canvas canvas) {
+        onPreDraw(canvas);
+        super.onDraw(canvas);
+        mTextReporter.onDraw(canvas);
+        onPostDraw(canvas);
+    }
+
+    @Override
+    protected final void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        onSizeChangedSupport(w, h, oldw, oldh);
+        mTextReporter.onSizeChanged(w, h, oldw, oldh);
+    }
+
+    @Override
+    public void setStringId(@NonNull String value) {
+        mTextReporter.setStringId(value);
+    }
+
+    @Override
+    public void updateResources() {
+        R1ThemeEntity.super.updateResources();
+        mTextReporter.updateResources();
+    }
+
+    @NonNull
+    @Override
+    public final View view() {
+        return this;
+    }
+
+    @NonNull
+    @Override
+    public final  Map<String, String> values() {
+        return mTextReporter.getValues();
+    }
+}
+
+

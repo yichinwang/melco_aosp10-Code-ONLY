@@ -1,0 +1,14 @@
+/*
+ * COPYRIGHT (C) 2019 MITSUBISHI ELECTRIC CORPORATION
+ * ALL RIGHTS RESERVED
+ */
+
+package com.mitsubishielectric.ahu.appservice.tbm;
+
+
+public enum EResetType {
+    TYPE_RESET_WIFI_SETTING,
+    TYPE_RESET_RESTORE_APP,
+    TYPE_RESET_CLEAR_PERSONAL_DATA,
+    TYPE_RESET_RESTORE_DEFAULT_SETTING;
+}

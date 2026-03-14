@@ -1,0 +1,7923 @@
+/**
+ * @file        CameraRvcFragment.java
+ * @brief       This file contains the camera rvc fragment implementation
+ * @copyright   COPYRIGHT (C) 2018 MITSUBISHI ELECTRIC CORPORATION
+ *              ALL RIGHTS RESERVED
+ * @author      Revathy Surendran
+ */
+
+package com.mitsubishielectric.ahu.app.normalrvc.presentation.view;
+
+import static android.content.Context.WINDOW_SERVICE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.ARC_FIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.ARC_FOUR;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.ARC_ONE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.ARC_SIX;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.ARC_THREE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.ARC_TWO;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.AUX_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.AUX_CAMERA_VISIBILITY_UPDATE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.BIND_NOT_SUCCESS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.BIND_SUCCESS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_AVAILABLE_MSG_BLUE_SCREEN;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_BUTTON_DISABLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_BUTTON_ENABLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_CLOSE_MORE_CAMS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_HIDE_PARK_SENSE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_NOT_IN_POSITION_TEXT_CLOSE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_REFRESH_RECYCLER;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_REFRESH_RECYCLER_ON_SCROLL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_SHOW_PARK_SENSE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_TRAILER_SVC_CONNECTED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_UNAVAILABLE_MESSAGE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CAMERA_VIDEO_INPUT_MISSING;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CANVAS_ZOOM_BUTTON_DRAW;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CLOSE_LOCK_OUT_POPUP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CONST_FIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CONST_FOUR;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CONST_MINUS_ONE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CONST_ONE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CONST_THREE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CONST_TWO;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.CONST_ZERO;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.DRAW_CANVAS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.DRAW_CANVAS_AFTER_CAUTION_MSG_DELAY;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.EMPTY_STRING;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.HANDLER_DELAY;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.HATCH_STATUS_CHANGED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.INDEX_AUX1_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.INDEX_AUX2_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.INDEX_AUX_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.INDEX_BACKUP_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.INDEX_CARGO_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.INDEX_ZOOM_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.INVALID_LAUNCH_VALUE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.INVALID_VALUE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.LEVER_POSITION_CHANGE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MAIN_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MAX_NUM;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_ACTIVATED_FOR_SVC;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_ACTIVATED_FOR_TRSC_CVPM_AND_TRSC_IS_ACTIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_ACTIVATED_FOR_TRSC_CVPM_AND_TRSC_IS_NOT_ACTIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICONS_IN_PAGE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICONS_IN_ROW;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICONS_SPACING;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_EIGHT;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_ELEVEN;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_FIFTEEN;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_FIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_FOURTEEN;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_NINE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_SIX;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_THREE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_TWELVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_POPUP_ICON_POSITION_TWO;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.MORE_CAMS_SCROLL_VIEW_HEIGHT;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.PAM_REAR_SENSOR_STS_NOT_ACTIVE_BLOCKED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.PAM_REAR_SENSOR_STS_NOT_ACTIVE_FAILURE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.PAM_SYSTEM_STS_OFF;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.PARK_SENSE_ACTIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.PARK_SENSE_DEACTIVATED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.SHOW_LOCK_OUT_POPUP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.SURFACE_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.TAG;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.TOUCH_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.TRAILER_SETTINGS_SCREEN_LAUNCH_STRING;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.TRAILER_SURROUND_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.VF_HMI_ACTIVITY_NAME;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.VF_HMI_PACKAGE_NAME;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants.ZOOM_BUTTON_STATUS_INVALID;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ACTIVATE_TOUCH_COORDINATES_PARAMS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ACTIVATE_TOUCH_COORDS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ACTIVATION_MODE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ADD_MORE_CAMS_RECYCLER_TO_CANVAS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ADD_MORE_CAM_BUTTON_DATA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ADD_TOUCH_ZOOM_BUTTON_ENABLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ADD_WINDOW_MGR_BUTTONS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_AUDIO_MANAGER_NULL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_AUX_CAMERA_ACTIVATION_STATUS_IN_FINISH_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_BIND_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_BUNDLE_NULL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_BUTTON_PRESSED_BUTTON_ID;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_BUTTON_PRESSED_PREV_ACT_MODE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_BUTTON_PRESSED_PREV_CAM_TYP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_BUTTON_PRESSED_PREV_CHATTERING_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CAMERA_ACTIVATED_LAUNCH_MODE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CAMERA_STATUS_IN_FINISH_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_AFTER_ACTIVATING_ANOTHER_CAMERA_FOR_SVC;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_AFTER_ACTIVATING_ANOTHER_CAMERA_FOR_TRAILER;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_AFTER_CLOSING_MORECAM_POPUP_FOR_SVC;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_AFTER_CLOSING_MORECAM_POPUP_FOR_TRAILER;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_NOT_COMPLETED_FOR_SVC;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_NOT_COMPLETED_FOR_TRAILER;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CLOSE_BTN_AVAILABILITY;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CLOSE_LOCK_OUT_POPUP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CLOSE_LOCK_OUT_POPUP_NOT_APPLICABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CLOSE_LOCK_OUT_POPUP_TRG_CAUTION_MESSAGE_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CURRENT_CAMERA_SCREEN;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DELAY_EXPIRED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DELAY_EXPIRED_FOR_MAIN_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DELAY_EXPIRED_FOR_OPTIONAL_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DELAY_EXPIRED_STARTED_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DISPLAY_STATUS_CHANGED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DISPLAY_STATUS_CHANGED_DELAY_EXPIRED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DRAW_CAMERA_UNAVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DRAW_CANVAS_STARTED_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DRAW_CLOSE_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DRAW_LOCK_OUT_POPUP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DRAW_ON_SCREEN_BUTTON_RVC;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DRAW_UNAVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DRAW_ZOOM_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FILTER_AUX_CAM_BUTTONS_NULL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FILTER_AUX_SCREEN_AUX1_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FILTER_AUX_SCREEN_AUX2_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FILTER_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FILTER_BUTTON_AUX_ENABLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FILTER_BUTTON_BACKUP_ENABLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FILTER_BUTTON_CARGO_ENABLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FILTER_BUTTON_ZOOM_ENABLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FILTER_SCREEN_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FIND_TRAILER_SVC_VIEW;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_FOCUS_CHANGED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_AUX_CAMERA_LIST;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_CAMERA_ICON_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_CAMERA_LAUNCH_MODE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_CAMERA_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_CAMERA_TYPE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_CAM_OPTIONS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_CAM_OPTIONS_NULL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_DISPLAY_VIEW;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_LAST_STARTED_OPTIONAL_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_OVERLAY_SURFACE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_PNET_VEHICLE_MODEL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_REV_GEAR_ACTIVATION_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_TOUCH_CONTROL_STATE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_TRAILER_CAMERA_LIST;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_VEHICLE_CAMERA_LIST;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_VEHICLE_MODEL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_VIDEO_INPUT_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_GET_ZOOM_BUTTON_STATE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_HANDLE_CAM_BLOCKED_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_HIDE_LOCK_OUT_POPUP_COMPONENT;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ADD_MORE_CAM_VIEW_IN_CANVAS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ADD_TOUCH_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_MINSIDEONSTOP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ONPAUSE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ONPAUSE_SET_STOP_CAMERA_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ONRESUME;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ONSTOP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ONSTOP_REV_GEAR_ACTIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ON_DESTROY_VIEW;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ON_STOP_TRUE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_PARK_VIEW_IN_CANVAS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_REDRAW;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_REMOVE_TOUCH_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_STOP_OPTIONAL_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_TEXT_IN_CANVAS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INVALID_CAMERA_LAUNCH_MODE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_BACKUP_CAM_AVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_CAM_UNAVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_CARGO_CAM_AVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_CARGO_STARTED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_DIGIATL_CHMSL_CAMERA_AVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_LOCK_OUT_POPUP_VISIBLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_MAIN_CAMERA_STOP_INHIBITED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_MIRROR_VIEW_AVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_MORE_CAMS_VISIBLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_OPT_CAM_ACTIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_OPT_CAM_LAUNCHED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_ROLE_CHANGED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_RVC_STARTED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_SVC_CAM_AVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_SVC_FFC_TRSC;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_TRAILER_HITCH_ASSIST_FUNCTION_AVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_TRAILER_SVC_CAM_AVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_TRG_CAM_AVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_LAST_TRAILER_CONNECTION_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_LATEST_MORE_CAMS_CATEGORY;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_LAUNCH_MODE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_LAUNCH_MODE_CAMERA_VIEW;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_LEVER_POSITION;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_LOCK_OUT_CAMERA_UNAVAILABLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_LOCK_OUT_POPUP_NOT_DRAWN;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_LOCK_OUT_POPUP_NOT_VISIBLE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_LOCK_OUT_POPUP_STATUS_CHANGED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MAINTAIN_MORE_CAMS_POPUP_AFTER_ON_RESUME;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MAINTAIN_MORE_CAMS_POPUP_IN_SVC;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_AUX1;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_AUX2;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_CAMERA_INDEX;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_CHMSL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_OPTIONAL_CAMERA_NULL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_TRAILER;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MCAMERA_TYPE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MIS_SHOW_LOCKOUT_POPUP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MORECAM_HANDLER;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MORE_CAMS_POPUP_ITEM_CLICK_NOT_HANDLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MORE_CAM_BUTTON_LIST;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MORE_CAM_BUTTON_PROPERTY;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MORE_CAM_LAUNCH_MODE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_MSTARTED_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_AUX_BTN_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_CAMERA_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_GEAR_ENGAGED_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_HATCH_STATUS_VALUE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_ICON_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_ICON_STATUS_GROUP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_MORE_CAM_STS_CHANGE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_OPT_CAM_AUX;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_OPT_CAM_CAMTYPE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_OPT_CAM_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_THA_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_TRAILER_VIEW_CHANGE_SVC_PROGRAMMED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_TRIALER_VIEW_CHANGE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_VIDEO_CAUTION_MSG_DELAY;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_VIDEO_MISSING_MISS_VALUE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_NOTIFY_ZOOM_BUTTON_STATE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CLICK;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CLICK_AUX_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CLICK_FAVOURITES_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CLICK_MORE_CAM_CLOSE_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CLICK_STOP_API_CALLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CLICK_TRAILER_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CLICK_TRG_POPUP_CLOSE_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CLICK_VEHICLE_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_ITEM_CLICK;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_RESUME_WHILE_OPT_CAM_IS_ACTIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_RESUME_WHILE_TRAILER_SVC_CAM_IS_ACTIVE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_AUX_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_AUX_ONE_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_AUX_TWO_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_BACKUP_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_CARGO_BUTTON;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_GET_X_Y_ACTION;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_GET_X_Y_ISTOUCHED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_REMOTE_EXCEPTION;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_TRAILER_SVC_DISABLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_TOUCH_ZOOM_BUTTON_GREY_OUT;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_OPTIONAL_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_OPTIONAL_CAMERA_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_OPTIONAL_CAMERA_VALUES_NULL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_OPTIONAL_STATUS_STARTED_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_OPT_CAMTYPE_NOT_HANDLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_PLAY_REJECTION_TONE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_RELEASE_SURFACE_SURFACE_NULL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_REQUEST_PARK_INFO;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_RESET_MORE_CAMS_VISIBILITY;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_RESET_OPT_CAM_SURFACE_BTNS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_RESET_OPT_CAM_TOUCH_BTNS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_RESET_ZOOM_CAM_SURFACE_BTNS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_REVERSE_STATUS_IN_DELAY_MODE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_SET_ON_TOUCH_FOR_SCREEN_BUTTONS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_SHOW_BUTTON_SELECTION;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_SHOW_LOCK_OUT_POPUP;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_SHOW_LOCK_OUT_POPUP_COMPONENT;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_SHOW_LOCK_OUT_POPUP_HANDLER;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_SHOW_MORECAM;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_SHOW_SELECTION_FOR_RVC_CARGO;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_STARTED_BY_USER;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_STARTED_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_START_AUX_CAM_TYPE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_START_CAMERA_API_CALL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_START_TRAILER_SETTINGS_SCREEN;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_STATUS_NOT_HANDLED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_SURFACE_RELEASED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_TOUCH_LISTENER_NOT_ADDED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_CHANGED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_CHANGED_FROM_NCD;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_CHANGED_VIDEO_INPUT_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_NOT_SEND;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_TRAILER_SETTINGS_NOT_PROGRAMMED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_TRG_POPUP_IS_VISIBLE_OR_TRG_NOT_CONNECTED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_UPDATE_BIND_STARTED_CAMERA;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_UPDATE_HMI_AFTER_SYSTEM_CONFIG_CHANGE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_UPDATE_MAIN_CAM_SURFACE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_UPDATE_MORE_CAMS_AFTER_SCROLL;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_UPDT_AUX_BTN_VISIBILITY;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ZOOM_BUTTON_ON_TOUCH_SET_ZOOM_STATUS_FALSE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ZOOM_BUTTON_ON_TOUCH_SET_ZOOM_STATUS_TRUE;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_FRGAMENT_GET_TRG_LOCKOUT_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_HMI_APP_CLOSED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_HMI_APP_NOT_CLOSED_MAIN_CAM_ACTIVATED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_HMI_APP_NOT_CLOSED_OPT_CAM_ACTIVATED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_HMI_MAIN_CAMERA_STOP_ENVIRONMENT;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_HMI_MAIN_CAMERA_STOP_INHIBIT_STATUS_SET;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CAMERA_RVC_OPT_SURFACE_HANDLER_TO_ADD_WINDOWMGR_BTNS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CRF_CAUTION_MESSAGE_NOT_EXPIRED_IN_CAMERA_ACTIVATED;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CRF_CAUTION_MESSAGE_NOT_EXPIRED_IN_STOP_CHATTERING;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CRF_NOTIFY_OPT_CAM_ACTIVATE_MANUALLY_AUX_ACTIVATION_STATUS;
+import static com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds.CRF_NOTIFY_OPT_CAM_ACTIVATE_MANUALLY_CAUTION_MSG_DELAY_EXPIRED;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.CAMERA_ACTIVATION_MODE;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.CAMERA_LAUNCH_MODE;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IAvailableCameraList.FORWARD_FACING_CAM;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IAvailableCameraList.FRONT_CROSS_PATH_CAM;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IAvailableCameraList.LEFT_MIRROR_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IAvailableCameraList.REAR_CROSS_PATH_CAM;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IAvailableCameraList.RIGHT_MIRROR_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IAvailableCameraList.TOP_PLUS_FRONT_CAM;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IAvailableCameraList.TOP_PLUS_REAR_CAM;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraIconGroup.ALL_ICONS;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraIconGroup.RVC_ICON;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraIconGroup.SVC_ICON;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraIconGroup.SVC_SUB_ICONS;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_LEFT_MIRROR_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_RIGHT_MIRROR_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_DIGITAL_CHMSL;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_FRONT_CROSS_PATH;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_FRONT_FACING;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_INVALID;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_REAR;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_REAR_CROSS_PATH;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_SURROUND;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_TOP_FRONT;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_TOP_REAR;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraLaunchModes.CAMERA_VIEW_TRG;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraListType.AUX_CAMERA_LIST;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraListType.FAVOURITE_CAMERA_LIST;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraListType.TRAILER_CAMERA_LIST;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraListType.VEHICLE_CAMERA_LIST;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraOptions.OPTION_CAMTYPE_AUX1;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraOptions.OPTION_CAMTYPE_AUX2;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraOptions.OPTION_CAMTYPE_CHMSL;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraOptions.OPTION_CAMTYPE_NONE;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraOptions.OPTION_CAMTYPE_TRAILER;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_ACTIVATED;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_ACTIVATED_MANUALLY;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_BLOCKED;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_DEACTIVATED;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_DEFAULT;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_STARTED;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_STOPPED;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_STOP_CHATTERING_ACTIVATED;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_SWINGDOORS;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraStatus.CAMERA_UNAVAILABLE;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraTypes.CHMSL;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraTypes.CVADAS;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraTypes.FORWARD_FACING_CAMERA;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraTypes.NO_CAMERAS_AVAILABLE;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraTypes.REAR_VIEW_CAMERA_ANALOG;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraTypes.REAR_VIEW_CAMERA_DIGITAL;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraTypes.SURROUND_VIEW_CAMERA;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraTypes.TRSC_CVPM;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ICameraTypes.TRSC_RVCM;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.AUX_CAMERA_1;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.AUX_CAMERA_2;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.CARGO_CAMERA;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.FRONT_CROSS_PATH_CAMERA;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.LEFT_MIRROR_CAMERA_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.REAR_CROSS_PATH_CAMERA;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.RIGHT_MIRROR_CAMERA_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.TOP_FRONT_CAMERA;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.TOP_REAR_CAMERA;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.TRAILER_SURROUND_FRONT_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.TRAILER_SURROUND_LEFT_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.TRAILER_SURROUND_REAR_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.TRAILER_SURROUND_RIGHT_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.TRAILER_SURROUND_VIEW_CAM;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ILaunchCameraType.TRG;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IOptionalCameraTypes.CAMERA_OPTION_MAIN;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IOptionalCameraTypes.CAMERA_TARGET_OPTION_SUB1;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IOptionalCameraTypes.CAMERA_TARGET_OPTION_SUB2;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ISvcCameraLaunchViews.SVC_FORWARD_FACING_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ITrailerCameraLaunchViews.DEFAULT_VIEW;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ITrailerCameraLaunchViews.TRAILER_VIEW_FRONT;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ITrailerCameraLaunchViews.TRAILER_VIEW_LEFT;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ITrailerCameraLaunchViews.TRAILER_VIEW_REAR;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ITrailerCameraLaunchViews.TRAILER_VIEW_RIGHT;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.ITrailerCameraLaunchViews.TRAILER_VIEW_SURROUND;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.BEV;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.D2;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.DJ;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.DT;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.DT25;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.DUCATO;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.JUNIORJEEP;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.PROMASTER;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.RU;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.TIPO;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.IVehicleLineConfiguration.TORO;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.OPT_CAMERA;
+import static com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants.OPT_CAMERA_STATUS;
+
+import android.app.ActivityManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.PixelFormat;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
+import android.media.AudioManager;
+import android.os.AsyncTask;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.RemoteException;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.view.Surface;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.mitsubishielectric.ahu.app.normalrvc.R;
+import com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraButton;
+import com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraConstants;
+import com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraHmiLogIds;
+import com.mitsubishielectric.ahu.app.normalrvc.common.utilities.CameraUtils;
+import com.mitsubishielectric.ahu.app.normalrvc.common.utilities.EqualSpacingItemDecoration;
+import com.mitsubishielectric.ahu.app.normalrvc.common.utilities.MoreCamPopupRecyclerViewAdapter;
+import com.mitsubishielectric.ahu.app.normalrvc.common.utilities.NormalRvcOptCamSurfaceHandler;
+import com.mitsubishielectric.ahu.app.normalrvc.common.utilities.NormalRvcSurfaceHandler;
+import com.mitsubishielectric.ahu.app.normalrvc.presentation.presenter.CameraRvcPresenterImpl;
+import com.mitsubishielectric.ahu.app.normalrvc.presentation.presenter.ICameraRvcPresenter;
+import com.mitsubishielectric.ahu.lib.commoncomponents.common.CommonControlConstants;
+import com.mitsubishielectric.ahu.lib.commoncomponents.resolution.ScreenResolution;
+import com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.PointValues;
+import com.mitsubishielectric.ahu.lib.normalrvcappserviceinterface.constants.NormalRvcAppServiceConstants;
+import com.mitsubishielectric.ahu.lib.utilities.logutils.LogUtility;
+import com.mitsubishielectric.ahu.lib.utilities.logutils.TraceLog;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+
+/**
+ * @brief   Implementation for CameraRvcFragment class.
+ *          CameraRvcFragment contains the implementations required for CameraRvcFragment class
+ *          such as start camera, get surface, display overlay text and buttons, stop camera etc
+ */
+
+public class CameraRvcFragment extends Fragment implements ICameraRvcView, View.OnClickListener, View.OnTouchListener,
+        MoreCamPopupRecyclerViewAdapter.ItemClickListener, RecyclerView.OnScrollChangeListener,
+        View.OnFocusChangeListener {
+
+    /**
+     * variable to store rear view camera.
+     */
+    private static final int REAR_VIEW_CAMERA = 0;
+    /**
+     * variable to store object of ICameraRvcPresenter.
+     */
+    private ICameraRvcPresenter mCameraRvcPresenter;
+    /**
+     * variable to store object of Surface.
+     */
+    private Surface mSurface;
+    /**
+     * variable to store runnable action.
+     */
+    private Runnable mAction;
+    /**
+     * variable to store handler instance.
+     */
+    private Handler mHandlerInstance;
+    /**
+     * variable to store more cams reset handler instance.
+     */
+    private Handler mShowHideMoreCamsPopupHandler;
+    /**
+     * variable to store touch co-ordinate activation handler instance.
+     */
+    private Handler mActivateTouchCoordinatesHandler;
+    /**
+     * variable to store reset optional camera visibility handler instance.
+     */
+    private Handler mResetOptionalCamVisibilityHandler;
+    /**
+     * variable to store reset zoom button visibility handler instance.
+     */
+    private Handler mZoomButtonVisibilityHandler;
+    /**
+     * variable to store lock out popup handler instance.
+     */
+    private Handler mShowHideLockOutPopupHandler;
+    /**
+     * variable to store lock out reset handler instance.
+     */
+    private Handler mShowHideLockOutPopupComponentsHandler;
+    /**
+     * variable to store more-cams relative layout
+     */
+    private RelativeLayout mMoreCamsRelativeLayout;
+    /**
+     * boolean value to check if caution message delay has expired.
+     */
+    private boolean mIsCautionMessageDelayExpired = false;
+    /**
+     * boolean value to check if camera not in position caution message delay has expired.
+     */
+    private boolean mIsCameraNotInPositionDelayExpired;
+    /**
+     * boolean value to check if caution message delay has expired for optional camera.
+     */
+    private boolean mIsOptCamDelayExpired = false;
+    /**
+     * variable to store object of WindowManager.
+     */
+    private WindowManager mWindowManager;
+    /**
+     * variable to store button object.
+     */
+    @Nullable
+    private Button mCloseButton;
+    /**
+     * LogUtility Instance
+     */
+    private LogUtility mLogUtility;
+    /**
+     * variable to store object of RelativeLayout.
+     */
+    private FrameLayout mFrameLayout;
+    /**
+     * boolean value to check if camera is unavailable.
+     */
+    private boolean mIsCameraUnavailable;
+    /**
+     * boolean value to store video input missing status.
+     */
+    private boolean mIsVideoInputMiss;
+    /**
+     * boolean value to store blue screen drawn.
+     */
+    private boolean mIsBlueScreenDrawn = false;
+    /**
+     * boolean value to store role changed status.
+     */
+    private boolean mIsRoleChanged;
+    /**
+     * boolean value to store deactivated received status.
+     */
+    private boolean mIsDeativatedReceived = false;
+    /**
+     * NormalRvcSurfaceHandler Instance
+     */
+    private NormalRvcSurfaceHandler mNormalRvcSurfaceHandler;
+    /**
+     * NormalRvcOptCamSurfaceHandler Instance
+     */
+    private NormalRvcOptCamSurfaceHandler mNormalRvcOptCamSurfaceHandler;
+    /**
+     * Button for cargo camera button
+     */
+    private Button mCargoButton;
+    /**
+     * Button for backup camera button
+     */
+    private Button mBackupButton;
+    /**
+     * Button for aux one camera button
+     */
+    private Button mAuxOneButton;
+    /**
+     * Button for aux two camera button
+     */
+    private Button mAuxTwoButton;
+    /**
+     * Button for aux button
+     */
+    private Button mAuxButton;
+    /**
+     * Button for aux button
+     */
+    private Button mAuxButtonCvAdas;
+    /**
+     * Button for zoom
+     */
+    private Button mZoomButton;
+    /**
+     * Button for lock out close
+     */
+    private Button mLockOutCloseButton;
+    /**
+     * variable to store zoom state
+     */
+    private int mZoomState;
+    /**
+     * boolean value to indicate inside onStop lifecycle method.
+     */
+    private boolean mIsInsideOnStop;
+    /**
+     * variable to store vehicle model
+     */
+    private int mVehicleModel;
+    /**
+     * variable to store pnet vehicle model
+     */
+    private int mPnetVehicleModel;
+    /**
+     * Member variable to store is vehicle model is supported or not.
+     */
+    private boolean mIsVehicleModelSupported = false;
+    /**
+     * variable to store camera type
+     */
+    private int mCameraType;
+    /**
+     * variable to store park sense centre arc
+     */
+    private int mAlertChr;
+    /**
+     * variable to store park sense  left arc
+     */
+    private int mAlertlhr;
+    /**
+     * variable to store park sense right arc
+     */
+    private int mAlertrhr;
+    /**
+     * variable to store park sense active state
+     */
+    private int mActive;
+    /**
+     * variable to store optional camera
+     */
+    private byte[] mOptionalCamera;
+    /**
+     * Static variable to store CHMSL camera value for starting
+     */
+    private int mStartChmsl = 0;
+    /**
+     * Static variable to store Aux1 camera value for starting
+     */
+    private int mStartAux1 = 0;
+    /**
+     * Static variable to store Aux2 camera value for starting
+     */
+    private int mStartAux2 = 0;
+
+    /**
+     *  Member variable to store Aux button availability
+     */
+    private int mAuxButtonStatus = NormalRvcAppServiceConstants.IAuxCameraStatus.NOT_AVAILABLE;
+
+    /**
+     *  Member variable to store Aux Cam Button visibility
+     */
+    private boolean mAuxCamButtonVisibility = true;
+
+    /**
+     *  Member variable to store THA status
+     */
+    private int mThaStatus = NormalRvcAppServiceConstants.ITHAStatus.INITIAL;
+
+
+    /**
+     *  Member variable to store GearEngaged status
+     */
+    private int mGearEngagedStatus = NormalRvcAppServiceConstants.IGearEngagedStatus.INITIALIZE;
+
+    /**
+     * Static variable to store trailer camera value for starting
+     */
+    private int mStartTrailer = 0;
+
+    /**
+     * variable to the view
+     */
+    private View mView;
+    /**
+     * variable to store arc
+     */
+    private ImageView mArcRedLeft;
+    /**
+     * variable to store view
+     */
+    private ImageView mArcRedBottom;
+    /**
+     * variable to store red right arc
+     */
+    private ImageView mArcRedRight;
+    /**
+     * variable to store yellow left arc
+     */
+    private ImageView mArcYellowLeft;
+    /**
+     * variable to store yellow bottom arc
+     */
+    private ImageView mArcYellowBottom;
+    /**
+     * variable to store yellow right arc
+     */
+    private ImageView mArcYellowRight;
+    /**
+     * variable to store bottom level two yellow arc
+     */
+    private ImageView mArcYellowBottomLevelTwo;
+    /**
+     * variable to store bottom level three yellow arc
+     */
+    private ImageView mArcYellowBottomLevelThree;
+    /**
+     * variable to store bottom level four yellow arc
+     */
+    private ImageView mArcYellowBottomLevelFour;
+    /**
+     * variable to store bottom level five yellow arc
+     */
+    private ImageView mArcYellowBottomLevelFive;
+    /**
+     * variable to store rear sensor fault
+     */
+    private ImageView mRearCentreSensorFaulted;
+    /**
+     * variable to store rear left sensor fault
+     */
+    private ImageView mRearLeftSensor;
+    /**
+     * variable to store rear right sensor fault
+     */
+    private ImageView mRearRightSensor;
+    /**
+     * variable to store park assist sensor warning
+     */
+    private ImageView mParkAssistOffWarning;
+    /**
+     * variable to store pamSystemSts
+     */
+    private int mPamSystemSts;
+    /**
+     * variable to store rearSensorSts
+     */
+    private int mRearSensorSts;
+    /**
+     * variable to store activation mode
+     */
+    private int mActivationMode;
+    /**
+     * variable to store cargo button view
+     */
+    private ConstraintLayout mCargoButtonView;
+    /**
+     * variable to store surround button view
+     */
+    private ConstraintLayout mBackupButtonView;
+    /**
+     * variable to store rear button view
+     */
+    private ConstraintLayout mAuxOneButtonView;
+    /**
+     * variable to store rear button view
+     */
+    private ConstraintLayout mAuxTwoButtonView;
+    /**
+     * variable to store aux button view
+     */
+    private ConstraintLayout mAuxButtonView;
+    /**
+     * variable to store aux button view
+     */
+    private ConstraintLayout mAuxButtonCvAdasView;
+    /**
+     * variable to store zoom button view
+     */
+    private ConstraintLayout mZoomButtonView;
+    /**
+     * variable to store popup touch layout
+     */
+    private RelativeLayout mLockOutPopupTouch;
+    /**
+     * variable to store zoomImage
+     */
+    private ImageView mZoomImage = null;
+    /**
+     * variable to store Show cameras
+     */
+    private int[] mShowCameras = new int[]{CAMERA_BUTTON_DISABLED, CAMERA_BUTTON_DISABLED, CAMERA_BUTTON_DISABLED,
+        CAMERA_BUTTON_DISABLED, CAMERA_BUTTON_DISABLED, CAMERA_BUTTON_DISABLED};
+    /**
+     * variable to store optional camera
+     */
+    private int mCamera = INVALID_VALUE;
+    /**
+     * variable to store Camera launch mode
+     */
+    private int mCameraLaunchMode;
+    /**
+     * variable to store bind status
+     */
+    private int mBindStatus = BIND_NOT_SUCCESS;
+    /**
+     * variable to store Camera launch mode for more cams popup
+     */
+    private int mMoreCamsPopupCameraLaunchMode;
+    /**
+     * variable to store aux1,aux2 camera availability status
+     */
+    private HashMap<Integer, Boolean> mAuxAvailability;
+    /**
+     * variable to check if aux camera is started
+     */
+    private boolean mIsAuxCamStarted;
+    /**
+     * variable to check if aux camera is started
+     */
+    private boolean mIsAuxCamStartedViaMoreCams;
+    /**
+     * variable to check is trg activated or not
+     */
+    private boolean mIsTrgActivated;
+    /**
+     * variable to check aux type
+     */
+    private int mAuxType;
+    /**
+     * variable to check if cargo camera is started
+     */
+    private boolean mIsCargoCamStarted;
+
+    /**
+     * variable to check if aux2 camera is started
+     */
+    private boolean mIsAuxCam2Started;
+    /**
+     * variable to check if aux1 camera is started
+     */
+    private boolean mIsAuxCam1Started;
+    /**
+     * variable to check if trailer svc main camera is started
+     */
+    private boolean mIsTrailerSvcViewStarted;
+    /**
+     * variable to check if rvc camera is started
+     */
+    private boolean mIsRvcCamStarted;
+    /**
+     * variable to check if rvc main camera is started
+     */
+    private boolean mIsRvcActivated;
+    /**
+     * variable to check if cargo camera is started
+     */
+    private boolean mIsCargoCameraStarted;
+    /**
+     * variable to check lock out popup is available
+     */
+    private boolean mIsShowLockOutPopup;
+    /**
+     * variable to check lock out popup timeout
+     */
+    private boolean mIsLockOutPopupTimeout;
+    /**
+     * variable to check trg popup status
+     */
+    private boolean mTrgPopupStatus;
+    /**
+     * variable to check current camera
+     */
+    private int mStartedCamera;
+    /**
+     * variable to store current camera status
+     */
+    private int mCameraStatus;
+
+    /**
+     * variable for more cams popup favorite button
+     */
+    private Button mFavouriteButton;
+    /**
+     * variable for more cams popup vehicle button
+     */
+    private Button mVehicleButton;
+    /**
+     * variable for more cams popup trailer button
+     */
+    private Button mTrailerButton;
+    /**
+     * variable for more cams popup AUX button
+     */
+    private Button mAuxButtonMorecams;
+    /**
+     * variable for more cams popup lay out
+     */
+    private LinearLayout mMorecamsPopup;
+    /**
+     * variable for lockuout popup
+     */
+    private RelativeLayout mLockOutPopup;
+    /**
+     * variable for more cams popup no favourites text
+     */
+    private TextView mNoFavouritesText;
+    /**
+     * variable for more cams close button
+     */
+    private ImageView mMoreCamsCloseButton;
+
+    /**
+     * variable for more cams title string
+     */
+    private String mCameraTypeTitleString;
+    /**
+     * variable for more cams popup Vehicle button for display
+     */
+    private Button mMoreCamsFavoriteButtonForDisplay;
+    /**
+     * variable for more cams popup Vehicle button for display
+     */
+    private Button mMoreCamsVehicleButtonForDisplay;
+    /**
+     * variable for more cams popup Trailer button for display
+     */
+    private Button mMoreCamsTrailerButtonForDisplay;
+    /**
+     * variable for more cams popup AUX button for display
+     */
+    private Button mMoreCamsAuxButtonForDisplay;
+    /**
+     * variable for more cams popup title text
+     */
+    private TextView mMoreCamsTitleTextView;
+    /**
+     * variable to store more cams popup surface recycler view.
+     */
+    private RecyclerView mSurfaceRecyclerView;
+    /**
+     * variable to store current camera list.
+     */
+    private int[] mCurrentCameraList;
+
+    /**
+     * variable to store  vehicle camera list.
+     */
+    private int[] mVehicleCameraList;
+    /**
+     * variable to store  trailer camera list.
+     */
+    private int[] mTrailerCameraList;
+    /**
+     * variable to store  aux camera list.
+     */
+    private int[] mAuxCameraList;
+    /**
+     * variable to store  favorite camera list.
+     */
+    private int[] mFavoriteCameraList;
+    /**
+     * variable to store camera button details.
+     */
+    private ArrayList<CameraButton> mMoreCamButtonList;
+    /**
+     * variable to store more cams popup recycler view.
+     */
+    private RecyclerView mMoreCamsRecyclerview;
+
+    /**
+     * variable to store more cams popup adapter fot touch.
+     */
+    private MoreCamPopupRecyclerViewAdapter mMoreCamsTouchAdapter;
+
+    /**
+     * variable to store mWindowmanagerview values.
+     */
+    private View mWindowmanagerview = null;
+    /**
+     * variable to store number of columns in grid.
+     */
+    private int mNumberOfColumns = CONST_THREE;
+    /**
+     * variable to store more cam popup visibilityStatus.
+     */
+    private boolean mIsMoreCamsVisible = false;
+    /**
+     * variable to check if  trailer svc program status
+     */
+    private boolean mIsTrailerSvcSettingsProgrammed;
+
+    /**
+     * variable to check if  trailer svc connection status
+     */
+    private boolean mIsTrailerSvcConnected;
+
+    /**
+     * variable to check if more cams popup scrolling started or not
+     */
+    private boolean mIsMoreCamPopupScrollingStarted = false;
+
+    /**
+     * variable to save last more cams category
+     */
+    private int mLatestMoreCamsCategory = FAVOURITE_CAMERA_LIST;
+
+    /**
+     * variable to check main camera stop is inhibited due to active optional camera
+     */
+    private boolean mIsMainCameraStopInhibited = false;
+    /**
+     * Variable value to indicate park assist supported.
+     */
+    private boolean mIsParkAssistSupported;
+    /**
+     * variable to check the text type
+     */
+    private boolean mIsCameraTextVisible = true;
+    /**
+     * variable for more cams list up button
+     */
+    private ImageButton mMoreCamsUpButton;
+    /**
+     * variable for more cams list down button
+     */
+    private ImageButton mMoreCamsDownButton;
+    /**
+     * variable for more cams list up button
+     */
+    private ImageButton mMoreCamsUpButtonForDisplay;
+    /**
+     * variable for more cams list down button
+     */
+    private ImageButton mMoreCamsDownButtonForDisplay;
+    /**
+     * variable to store layout Manager for the Recycleriew in more cams popup
+     */
+    private GridLayoutManager mMoreCamsLayoutManager = null;
+    /**
+     * layout for more cams scrollbar view
+     */
+    private LinearLayout mMoreCamsScrollbarView;
+    /**
+     * variable for more cams scrollbar thumb
+     */
+    private View mMoreCamsScrollbarThumb;
+    /**
+     * layout for more cams scrollbar view
+     */
+    private LinearLayout mMoreCamsScrollbarViewForDisplay;
+    /**
+     * variable for more cams scrollbar thumb
+     */
+    private View mMoreCamsScrollbarThumbForDisplay;
+    /**
+     * variable for storing scrolling state
+     */
+    private double mMoreCamsThumbVerticalPosition = 0;
+    /**
+     * Variable to hold more-cams popup view
+     */
+    private View mMoreCamPopupView;
+    /**
+     * variable for storing scrolling state
+     */
+    private float mMoreCamsThumbInitialVerticalPosition = 0;
+    /**
+     * variable to check whether more-cams scroll via thumb started
+     */
+    private boolean mIsMoreCamsThumbScrollStarted = false;
+
+    /**
+     * variable to check whether more-cams scroll via thumb start position saved
+     */
+    private boolean mIsMoreCamsThumbScrollFirstPosition = false;
+
+    /**
+     * variable to store the gray out status of vehicle tab in more-cams popup when camera is TRSC-CVPM
+     */
+    private boolean mGrayOutVehicleTabWhenTrscStatusActive = false;
+
+    /**
+     * Variable to check whether NCA need to maintain more-cams popup over SVC when TrailerSVC stops.
+     */
+    private boolean mMaintainMoreCamsPopupInSvcScreen = false;
+
+    /**
+     * Object to synchronize more-cams popup redraw operation
+     */
+    private Object mIsMoreCamsPopupUpdating = false;
+
+    /**
+     * Variable to store HandleMoreCamsCategorySwitchTask object.
+     */
+    private HandleMoreCamsCategorySwitchTask mHandleMoreCamsCategorySwitchTask;
+
+    /**
+     * Variable to store the TrackListAsyncTask list.
+     */
+    private List<HandleMoreCamsCategorySwitchTask> mCategorySwitchAsyncTaskArray = new ArrayList<>();
+    /**
+     * Variable to store optional camera value.
+     */
+    private int mOptnlCamera;
+
+    /**
+     * Variable to check whether backup camera is available or not
+     */
+    private boolean mIsBackupCamAvailable = false;
+
+    /**
+     * Variable to check whether sourround view camera is available or not
+     */
+    private boolean mIsSurroundViewCamAvailable = false;
+
+    /**
+     * Variable to check whether cargo camera is available or not
+     */
+    private boolean mIsCargoCamAvailable = false;
+
+    /**
+     * Variable to check whether ffc is available or not
+     */
+    private boolean mIsFfcCamAvailable = false;
+
+    /**
+     * Variable to check whether trg view is available or not
+     */
+    private boolean mIsTrgAvailable = false;
+
+    /**
+     * Variable to check whether trailer-surround camera is available or not
+     */
+    private boolean mIsTrailerSvcAvailable = false;
+
+    /**
+     * Variable to check whether All icons group is grayed out
+     */
+    private boolean mIsGrayOutAllIconsMoreCams = true;
+
+    /**
+     * Variable to check whether RVC icons group is grayed out
+     */
+    private boolean mIsGrayOutRvcIconsMorecams = true;
+
+    /**
+     * Variable to check whether SVC icons group is grayed out
+     */
+    private boolean mIsGrayOutSvcIconsMorecams = true;
+
+    /**
+     * Variable to check whether Top+Rear, Top+Front, Front Crosspath, Rear CrossPath icons group is grayed out
+     */
+    private boolean mIsGrayOutSvcSubIconsMorecams = true;
+
+    /**
+     * Member variable to store object of AudioManager.
+     */
+    private AudioManager mAudioManager;
+    /**
+     * variable to store current aux camera activation status
+     */
+    private boolean mAuxCamActivationStatus;
+    /**
+     * variable to store current view status
+     */
+    private int mSvcDisplayView = 0;
+    /**
+     * variable to store current caution message status for main and optional camera
+     */
+    private boolean mIsCautionMessageNotCompleted;
+    /**
+     * variable to store current trg view caution message status
+     */
+    private boolean mTrgViewCautionMessageStatus = false;
+
+
+    /**
+     * Variable to check whether start camera API called or not
+     */
+    private boolean mIsStartCameraApiCalled = false;
+
+    /**
+     * Variable to check whether need to call stop camera API in onStop().
+     */
+    private boolean mIsNeedToStopCameraInOnStop = false;
+
+    /**
+     * Variable to save last started camera is main or not.
+     */
+    private boolean mLastStartedCameraIsMain;
+
+    /**
+     * Variable to check whether main camera received the Deactivated status.
+     */
+    private boolean mIsMainCameraReceivedDeactivated = false;
+
+    /**
+     * Variable to check whether blue screen is already drawn.
+     */
+    private boolean mIsBlueScreenAlreadyDraw = false;
+    /**
+     * Variable to check whether blue screen is displayed while Aux camera is active.
+     */
+    private boolean mAuxcameraBlueScreenShown = false;
+
+    /*  Variable to store current lever position.*/
+    private int mLeverPosition;
+
+    /*  Variable to store button id.*/
+    private int mButtonId;
+
+    /*  Variable to store previous camera stop chattering activated status id.*/
+    private boolean mPreviousCameraStopChattingActivatedStatus;
+
+    /*  Variable to store previous camera type.*/
+    private int mPreviousCameraType;
+
+    /*  Variable to store previous activation mode.*/
+    private int mPreviousActivationMode;
+
+    /**
+     * @brief Camera Rvc fragment Constructor.
+     */
+    public CameraRvcFragment() {
+        //camera rvc fragment default constructor
+    }
+
+    /**
+     * @brief Fragment life cycle method onCreateView
+     * @param inflater :           object of LayoutInflater
+     * @param container :          object of ViewGroup
+     * @param savedInstanceState : object of Bundle
+     * @return View : current view instance.
+     */
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        TraceLog.entryLog();
+        mLogUtility = LogUtility.getLogUtilityInstance(LogUtility.RVC_HMI_FUNCTION_ID);
+        mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CREATE_ENTRY);
+        mHandlerInstance = new Handler();
+        mShowHideMoreCamsPopupHandler = new Handler(Looper.getMainLooper());
+        mActivateTouchCoordinatesHandler = new Handler(Looper.getMainLooper());
+        mResetOptionalCamVisibilityHandler =  new Handler(Looper.getMainLooper());
+        mZoomButtonVisibilityHandler =   new Handler(Looper.getMainLooper());
+        mShowHideLockOutPopupHandler = new Handler(Looper.getMainLooper());
+        mShowHideLockOutPopupComponentsHandler = new Handler(Looper.getMainLooper());
+        mAudioManager = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        //Create camera rvc presenter
+        mCameraRvcPresenter = new CameraRvcPresenterImpl(this);
+        mCameraRvcPresenter.initialize(getContext());
+        mNormalRvcSurfaceHandler = new NormalRvcSurfaceHandler(this, mCameraRvcPresenter);
+        mNormalRvcOptCamSurfaceHandler = new NormalRvcOptCamSurfaceHandler(this, mCameraRvcPresenter);
+        // Inflate the layout for this fragment
+        mView = inflater.inflate(R.layout.fragment_camera_rvc, container, false);
+        mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_ON_CREATE_EXIT);
+        TraceLog.exitLog();
+        return mView;
+    }
+
+    /**
+     * @brief Method to get bind status from service.
+     * @param bindStatus : bind status
+     */
+    @Override
+    public void updateBindStatus(int bindStatus) {
+        TraceLog.entryLog();
+        mBindStatus = bindStatus;
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_BIND_STATUS, mBindStatus);
+        if (bindStatus == BIND_SUCCESS) {
+            Bundle bundle = getArguments();
+            if (bundle != null) {
+                mIsMoreCamsVisible = false;
+                mActivationMode = bundle.getInt(CAMERA_ACTIVATION_MODE);
+                mCameraLaunchMode = bundle.getInt(CAMERA_LAUNCH_MODE);
+                mNormalRvcOptCamSurfaceHandler.setActivationMode(mActivationMode);
+                TraceLog.log(Log.INFO, TAG, "activation mode: " + mActivationMode);
+                TraceLog.log(Log.INFO, TAG, "launch mode: " + mCameraLaunchMode);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_ACTIVATION_MODE, mActivationMode);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_LAUNCH_MODE, mCameraLaunchMode);
+                mCameraStatus = mCameraRvcPresenter.getCameraStatus();
+                TraceLog.log(Log.INFO, TAG, "getCameraStatus: " + mCameraStatus);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_CAMERA_STATUS, mCameraStatus);
+                getOverlaySurface();
+                if ((mActivationMode != CONST_ZERO) && (mCameraStatus == CAMERA_DEACTIVATED
+                        || mCameraStatus == CAMERA_STOPPED) && !isOptionalCameraStarted()) {
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_STOPPED);
+                    finishCameraActivity();
+                } else {
+                    getPnetVehicleModel();
+                    getVehicleModel();
+                    getCameraType();
+                    boolean systemConfigChangeStatus = mCameraRvcPresenter.getSystemConfigChangedStatus();
+                    if (systemConfigChangeStatus) {
+                        int lastStartedOptionalCamera = mCameraRvcPresenter.getLastStartedOptionalCamera();
+                        if (lastStartedOptionalCamera != 0) {
+                            getCameraLaunchMode();
+                        } else {
+                            TraceLog.log(Log.INFO, TAG, " Camera Mode invald " + lastStartedOptionalCamera);
+                        }
+                    }
+                    checkCurrentCamera();
+                    getReverseGearStatus();
+                    mIsVehicleModelSupported = mCameraRvcPresenter.isVehicleModelSupported();
+                    if (mIsVehicleModelSupported) {
+                        initializeCameraAvailability();
+                        getCameraOptions();
+                        getAuxCameraButtonStatus();
+                        getThaStatus();
+                        getGearEngagedStatus();
+                        updateAuxCamButtonVisibility();
+                        if (mCameraLaunchMode == TRG) {
+                            mTrgPopupStatus = mCameraRvcPresenter.getTrgLockOutStatus();
+                            mLogUtility.info(CAMERA_RVC_FRGAMENT_GET_TRG_LOCKOUT_STATUS, mTrgPopupStatus);
+                        }
+                        getCameraIconStatus();
+                        if (isSurroundViewCamAvailable()) {
+                            mIsAuxCamStartedViaMoreCams = false;
+                            getFavoriteCameraList();
+                            addVehicleCameraList();
+                            addTrailerCameraList();
+                            getTrailerSvcSettingsProgramStatus();
+                            getTrailerSvcConnectionStatus();
+                            addAuxCameraList();
+                            mLatestMoreCamsCategory = mCameraRvcPresenter.getMoreCamsSelectedCategory();
+                            updateMoreCamsListAndTitleString();
+                            addMoreCamButtonData(mLatestMoreCamsCategory);
+                            initializeWindowManagerView();
+                            initMoreCamsPopupTouchComponents();
+                            initMoreCamsPopupDisplayComponents();
+                            initMoreCamsPopupComponents();
+                            addMoreCamsTouchListeners();
+                            if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                                getDisplayView();
+                            }
+                        } else {
+                            initializeWindowManagerView();
+                            initMoreCamsPopupTouchComponents();
+                            initMoreCamsPopupDisplayComponents();
+                            initMoreCamsPopupComponents();
+                            resetMoreCamsPopupView();
+                        }
+                    } else {
+                        initializeWindowManagerView();
+                        initMoreCamsPopupTouchComponents();
+                        initMoreCamsPopupDisplayComponents();
+                        initMoreCamsPopupComponents();
+                        resetMoreCamsPopupView();
+                    }
+                    checkParkAssistSupported();
+                    mIsRoleChanged = getTouchControlState();
+                    if (ScreenResolution.getInstance(getContext()).getScreenSize()
+                            == CommonControlConstants.ScreenSize.TEN_POINT_ONE_P && mVehicleModel == TORO) {
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_REQUEST_PARK_INFO);
+                        updateStatusPam();
+                        updateParkInfoStatus();
+                    }
+                    if (mActivationMode == CAMERA_SWINGDOORS) {
+                        mNormalRvcSurfaceHandler.setSwingDoorStatus(true);
+                    }
+                    handleCameraStatus();
+                }
+            } else {
+                TraceLog.log(Log.INFO, TAG, "bundle null: ");
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_BUNDLE_NULL);
+            }
+            boolean systemConfigChangeStatus = mCameraRvcPresenter.getSystemConfigChangedStatus();
+            int lastStartedOptionalCamera = mCameraRvcPresenter.getLastStartedOptionalCamera();
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_UPDATE_HMI_AFTER_SYSTEM_CONFIG_CHANGE, systemConfigChangeStatus);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_LAST_STARTED_OPTIONAL_CAMERA, lastStartedOptionalCamera);
+            if (systemConfigChangeStatus) {
+                redrawCameraScreenAfterSystemConfigChange(lastStartedOptionalCamera);
+            } else {
+                TraceLog.log(Log.INFO, TAG, "ELSE" + systemConfigChangeStatus);
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get last camera launch mode
+     */
+    private void getCameraLaunchMode() {
+        mCameraLaunchMode = mCameraRvcPresenter.getCameraLaunchMode();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_CAMERA_LAUNCH_MODE, mCameraLaunchMode);
+    }
+
+    /**
+     * @brief Method to get reverse gear status.
+     */
+    private void getReverseGearStatus() {
+        boolean revGearStatus = mCameraRvcPresenter.getReverseGearActivatedStatus();
+        mNormalRvcSurfaceHandler.setRevGearStatus(revGearStatus);
+    }
+
+    /**
+     * @brief Method to redraw camera screen after system configuration changed.
+     * @param lastStartedOptionalCamera : last started optional camera
+     */
+    private void redrawCameraScreenAfterSystemConfigChange(int lastStartedOptionalCamera) {
+        TraceLog.entryLog();
+        boolean revGearStatus = mCameraRvcPresenter.getReverseGearActivatedStatus();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_REV_GEAR_ACTIVATION_STATUS, revGearStatus);
+        addWindowMgrBtns(true);
+        if (lastStartedOptionalCamera == CONST_ZERO) {
+            if (mCameraLaunchMode != CONST_ZERO && !revGearStatus) {
+                setManuallyActivated();
+                redrawMainCameraScreenAfterSystemConfigChange();
+            } else if (mCameraLaunchMode != CONST_ZERO && revGearStatus) {
+                mNormalRvcSurfaceHandler.setStartByUser(false);
+                redrawMainCameraScreenAfterSystemConfigChange();
+            } else if (mActivationMode != CONST_ZERO) {
+                if (mIsVehicleModelSupported) {
+                    mActivationMode = CAMERA_ACTIVATED;
+                }
+                redrawMainCameraScreenAfterSystemConfigChange();
+            } else {
+                TraceLog.log(Log.INFO, TAG, "condition not handled");
+            }
+        } else {
+            if (mActivationMode == CONST_ZERO && !revGearStatus) {
+                setManuallyActivated();
+            }
+            redrawOptionalCameraScreenAfterSystemConfigChange(lastStartedOptionalCamera);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to redraw optional camera screen after system configuration changed.
+     * @param lastStartedOptionalCamera : last started optional camera
+     */
+    private void redrawOptionalCameraScreenAfterSystemConfigChange(int lastStartedOptionalCamera) {
+        TraceLog.entryLog();
+        //Fix for setting activation mode based on reverse gear status
+        if (mCameraRvcPresenter.getReverseGearActivatedStatus()) {
+            mActivationMode = CAMERA_ACTIVATED;
+        }
+        mNormalRvcOptCamSurfaceHandler.setActivationMode(mActivationMode);
+        if (lastStartedOptionalCamera == mStartChmsl) {
+            mIsAuxCamStarted = false;
+            mIsAuxCam1Started = false;
+            mIsAuxCam2Started = false;
+            mIsCargoCamStarted = true;
+            mIsRvcActivated = false;
+
+            mNormalRvcOptCamSurfaceHandler.setCameraStopChattingActivated(false);
+            mNormalRvcOptCamSurfaceHandler.setCameraType(CARGO_CAMERA);
+            setCameraValues(CARGO_CAMERA, false, true);
+            mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+            drawCanvas();
+        } else if (lastStartedOptionalCamera == mStartAux1) {
+            mIsAuxCamStarted = true;
+            mIsAuxCam1Started = true;
+            mIsAuxCam2Started = false;
+            mIsCargoCamStarted = false;
+            mIsRvcActivated = false;
+            mAuxType = mStartAux1;
+
+            setCameraValues(AUX_CAMERA_1, false, false);
+            mNormalRvcOptCamSurfaceHandler.setCameraType(AUX_CAMERA);
+            mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+            drawOptCamCanvas();
+        } else if (lastStartedOptionalCamera == mStartAux2) {
+            mIsAuxCamStarted = true;
+            mIsAuxCam1Started = false;
+            mIsAuxCam2Started = true;
+            mIsCargoCamStarted = false;
+            mIsRvcActivated = false;
+            mAuxType = mStartAux2;
+
+            setCameraValues(AUX_CAMERA_2, false, false);
+            mNormalRvcOptCamSurfaceHandler.setCameraType(AUX_CAMERA);
+            mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+            drawOptCamCanvas();
+        } else if (lastStartedOptionalCamera == mStartTrailer) {
+            mIsTrailerSvcViewStarted = true;
+            mIsAuxCamStarted = false;
+            mIsAuxCam1Started = false;
+            mIsAuxCam2Started = false;
+            mIsCargoCamStarted = false;
+            mIsRvcActivated = false;
+            setCameraValues(TRAILER_SURROUND_CAMERA, false, false);
+            mNormalRvcOptCamSurfaceHandler.setCameraType(TRAILER_SURROUND_CAMERA);
+            drawOptCamCanvas();
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Case not handled: ");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to redraw main camera screen after system configuration changed.
+     */
+    private void redrawMainCameraScreenAfterSystemConfigChange() {
+        TraceLog.entryLog();
+        updateMainCameraStarted();
+        if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+            mCameraLaunchMode = SURROUND_VIEW_CAMERA;
+            mShowCameras[INDEX_AUX1_BUTTON] = CAMERA_BUTTON_DISABLED;
+            mShowCameras[INDEX_AUX2_BUTTON] = CAMERA_BUTTON_DISABLED;
+            mShowCameras[INDEX_AUX_BUTTON] = CAMERA_BUTTON_DISABLED;
+            resetOptCameraButtonVisibility();
+        }
+        getThaStatus();
+        getGearEngagedStatus();
+        getAuxCameraButtonStatus();
+        updateAuxCamButtonVisibility();
+        getVideoInputStatus();
+        drawCanvas();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get camera icon status
+     */
+    private void getCameraIconStatus() {
+        TraceLog.entryLog();
+        HashMap cameraIconStatus = mCameraRvcPresenter.getCameraIconStatus();
+        if (cameraIconStatus != null) {
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_CAMERA_ICON_STATUS, cameraIconStatus.size());
+            TraceLog.log(Log.INFO, TAG, "getCameraIconStatus map size: " + cameraIconStatus.size());
+            if (cameraIconStatus.size() == CONST_ONE) {
+                mIsGrayOutAllIconsMoreCams = (boolean) cameraIconStatus.get(ALL_ICONS);
+                if (!mIsGrayOutAllIconsMoreCams) {
+                    //If mIsGrayOutAllIconsMoreCams = false then change all other icon status to false.
+                    mIsGrayOutRvcIconsMorecams = false;
+                    mIsGrayOutSvcIconsMorecams = false;
+                    mIsGrayOutSvcSubIconsMorecams = false;
+                }
+            } else {
+                mIsGrayOutRvcIconsMorecams = (boolean) cameraIconStatus.get(RVC_ICON);
+                mIsGrayOutSvcIconsMorecams = (boolean) cameraIconStatus.get(SVC_ICON);
+                mIsGrayOutSvcSubIconsMorecams = (boolean) cameraIconStatus.get(SVC_SUB_ICONS);
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to handle the camera status.
+     */
+    private void handleCameraStatus() {
+        TraceLog.entryLog();
+        mCameraStatus = mCameraRvcPresenter.getCameraStatus();
+        TraceLog.log(Log.INFO, TAG, "getCameraStatus: " + mCameraStatus);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_CAMERA_STATUS, mCameraStatus);
+        switch (mCameraStatus) {
+            case CAMERA_UNAVAILABLE:
+                mNormalRvcSurfaceHandler.setIsMainCamCanvasDrawn(false);
+                mIsRvcActivated = true;
+                mIsMainCameraStopInhibited = false;
+                mIsCameraUnavailable = true;
+                if (mStartedCamera == MAIN_CAMERA && !isSvcOrFfcOrTrscCvpm()) {
+                    mIsRvcCamStarted = true;
+                }
+                drawUnavailableCautionMessage();
+                break;
+            case CAMERA_STARTED:
+                mNormalRvcSurfaceHandler.setIsMainCamCanvasDrawn(false);
+                mIsRvcActivated = true;
+                mIsMainCameraStopInhibited = false;
+                setManuallyActivated();
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_UPDATE_BIND_STARTED_CAMERA, mStartedCamera);
+                if (mStartedCamera == MAIN_CAMERA && !isSvcOrFfcOrTrscCvpm()) {
+                    mIsRvcCamStarted = true;
+                }
+                if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                    if (!isCameraUnavailable() && mIsMoreCamsVisible) {
+                        TraceLog.log(Log.INFO, TAG, "Need to maintain more cams popup after onResume");
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_MAINTAIN_MORE_CAMS_POPUP_AFTER_ON_RESUME);
+                        initializeAndActivateMoreCamsPopup();
+                    }
+                }
+                //mIsLockOutPopupTimeout checking is used if lockout popup timeout is already reached.
+                // But handlecamerastatus is called from onResume method by any chances.
+                // Eg : pick up key pressed after lock out popup time out.
+                if (!isCameraUnavailable() && !mIsLockOutPopupTimeout) {
+                    if (!isLockOutPopupVisible() && mTrgPopupStatus) {
+                        setLockOutPopupVisibility(true);
+                        mNormalRvcSurfaceHandler.sendEmptyMessage(SHOW_LOCK_OUT_POPUP);
+                    }
+                }
+                if (isOptCamLaunched(mCameraLaunchMode)) {
+                    if (mStartedCamera != CARGO_CAMERA) {
+                        drawOptCamCanvas();
+                    } else {
+                        drawCanvas();
+                    }
+                } else {
+                    if (!isLockOutPopupVisible() && !isMoreCamsVisible()) {
+                        drawCanvas();
+                    }
+                }
+                break;
+            case CAMERA_ACTIVATED_MANUALLY:
+                mIsRvcActivated = true;
+                mIsMainCameraStopInhibited = false;
+                setManuallyActivated();
+                break;
+            case CAMERA_STOP_CHATTERING_ACTIVATED:
+                mNormalRvcSurfaceHandler.setIsMainCamCanvasDrawn(false);
+                drawCanvas();
+                mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_STOP_CHATTERING_ACTIVATED);
+                break;
+            default:
+                //Fix for starting optional camera again CACDF-147456
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_RESUME_WHILE_TRAILER_SVC_CAM_IS_ACTIVE,
+                        mIsTrailerSvcViewStarted);
+                if (mIsTrailerSvcViewStarted) {
+                    mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+                    mNormalRvcOptCamSurfaceHandler.setCameraType(TRAILER_SURROUND_CAMERA);
+                    if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                        if (!isCameraUnavailable() && mIsMoreCamsVisible) {
+                            TraceLog.log(Log.INFO, TAG, "Need to maintain more cams popup after onResume");
+                            mLogUtility.info(CAMERA_RVC_FRAGMENT_MAINTAIN_MORE_CAMS_POPUP_AFTER_ON_RESUME);
+                            initializeAndActivateMoreCamsPopup();
+                        } else {
+                            drawOptCamCanvas();
+                        }
+                    }
+                } else {
+                    if ((mCameraStatus == CAMERA_DEACTIVATED || mCameraStatus == CAMERA_STOPPED)
+                            && isOptionalCameraStarted() && isLaunchModeIsOfOptionalCamera()) {
+                        //Fix for starting optional camera again CACDF-145535
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_RESUME_WHILE_OPT_CAM_IS_ACTIVE);
+                        TraceLog.log(Log.INFO, TAG, "Update optional camera surface");
+                        updateOptionalCameraSurface(mOptnlCamera);
+                    } else {
+                        handleDefaultCameraStatus();
+                    }
+                }
+                break;
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check the current camera screen
+     */
+    private void checkCurrentCamera() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_CURRENT_CAMERA_SCREEN, mCameraLaunchMode);
+        TraceLog.log(Log.INFO, "TAG", "mCameraLaunchMode " + mCameraLaunchMode);
+        boolean revGearStatus = mCameraRvcPresenter.getReverseGearActivatedStatus();
+        if (revGearStatus) {
+            setCameraValues(MAIN_CAMERA, true, false);
+        } else {
+            switch (mCameraLaunchMode) {
+                case REAR_VIEW_CAMERA_DIGITAL:
+                case REAR_VIEW_CAMERA_ANALOG:
+                case CVADAS:
+                case REAR_VIEW_CAMERA:
+                    setCameraValues(MAIN_CAMERA, true, false);
+                    break;
+                case CARGO_CAMERA:
+                    setCameraValues(CARGO_CAMERA, false, true);
+                    break;
+                case AUX_CAMERA_1:
+                    setCameraValues(AUX_CAMERA_1, false, false);
+                    break;
+                case AUX_CAMERA_2:
+                    setCameraValues(AUX_CAMERA_2, false, false);
+                    break;
+                case TRAILER_SURROUND_VIEW_CAM:
+                case TRAILER_SURROUND_LEFT_VIEW:
+                case TRAILER_SURROUND_FRONT_VIEW:
+                case TRAILER_SURROUND_REAR_VIEW:
+                case TRAILER_SURROUND_RIGHT_VIEW:
+                    setCameraValues(TRAILER_SURROUND_CAMERA, false, false);
+                    break;
+                default:
+                    TraceLog.log(Log.INFO, TAG, "not handled case ");
+                    break;
+
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get more cams button list
+     * @return ArrayList : more cams button list
+     */
+    private void addMoreCamButtonData(int listType) {
+        TraceLog.entryLog();
+        if (mMoreCamButtonList == null) {
+            mMoreCamButtonList = new ArrayList<>();
+        } else {
+            mMoreCamButtonList.clear();
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_ADD_MORE_CAM_BUTTON_DATA, Arrays.toString(mCurrentCameraList));
+        if (mCurrentCameraList != null && mCurrentCameraList.length > CONST_ZERO) {
+            for (int i = CONST_ZERO; i < mCurrentCameraList.length; i++) {
+                CameraButton cameraButton = new CameraButton();
+                cameraButton.setCameraName(getCameraButtonName(getContext(), mCurrentCameraList[i]));
+                cameraButton.setDrawable(getCameraImage(getContext(), mCurrentCameraList[i]));
+                cameraButton.setIsTextColoutActive(mIsCameraTextVisible);
+                cameraButton.setId(mCurrentCameraList[i]);
+                cameraButton.setFavouriteDrawable(getFavouriteIcon(i, listType));
+                mMoreCamButtonList.add(cameraButton);
+            }
+            //Work around for MoreCams Tile Cutoff (CACDF-157887)
+            // Below code adds filler buttons to recycler view based on number icons in each row.
+            //if number of icons in row are less than 3 we add filler button to fill the row.
+            int numberOfFillerButtons = CONST_THREE - (mCurrentCameraList.length % CONST_THREE);
+            //if the number of icons in the row is equal to 3, no filler button are added
+            if (numberOfFillerButtons == CONST_THREE) {
+                numberOfFillerButtons = CONST_ZERO;
+            }
+            int fillerButtonStartIndex = mCurrentCameraList.length;
+            int totalButtons = mCurrentCameraList.length + numberOfFillerButtons;
+            if (totalButtons == mCurrentCameraList.length) {
+                TraceLog.log(Log.INFO, TAG, "No Need to Add Filler Buttons ");
+            } else {
+                for (int fillerIteration = fillerButtonStartIndex; fillerIteration < totalButtons; fillerIteration++) {
+                    CameraButton cameraButton = new CameraButton();
+                    mMoreCamButtonList.add(cameraButton);
+                }
+            }
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAM_BUTTON_LIST,
+                    "List in updateMoreCamsPopupAdapters: " + mMoreCamButtonList);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method get vehicle camera list
+     * @return int [] : vehicle camera list
+     */
+    private int[] getVehicleCameraList() {
+        TraceLog.entryLog();
+        TraceLog.exitLog();
+        return mVehicleCameraList;
+    }
+
+    /**
+     * @brief Method get trailer camera list
+     * @return int [] : trailer camera list
+     */
+    private int[] getTrailerCameraList() {
+        TraceLog.entryLog();
+        TraceLog.exitLog();
+        return mTrailerCameraList;
+    }
+
+    /**
+     * @brief Method get favourite camera list
+     * @return int [] : favourite camera list
+     */
+    private int[] getFavouriteCameraList() {
+        TraceLog.entryLog();
+        TraceLog.exitLog();
+        return mFavoriteCameraList;
+    }
+
+    /**
+     * @brief Method get AUX camera list
+     * @return int [] : AUX camera list
+     */
+    private int[] getAuxCameraList() {
+        TraceLog.entryLog();
+        TraceLog.exitLog();
+        return mAuxCameraList;
+    }
+
+    /**
+     * @brief Method to check the availability of different cameras
+     */
+    private void initializeCameraAvailability() {
+        TraceLog.entryLog();
+        mIsBackupCamAvailable = isBackupCamAvailable();
+        mIsSurroundViewCamAvailable = isSurroundViewCamAvailable();
+        mIsCargoCamAvailable = isCargoCamAvailable();
+        mIsFfcCamAvailable = isFfcCamAvailable();
+        mIsTrgAvailable = isTrgAvailable();
+        mIsTrailerSvcAvailable = isTrailerSvcAvailable();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to update more cams pop-up camera list and  title string
+     */
+    private void updateMoreCamsListAndTitleString() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "Selected Category " + mLatestMoreCamsCategory);
+        switch (mLatestMoreCamsCategory) {
+            case FAVOURITE_CAMERA_LIST:
+                mCameraTypeTitleString = CameraUtils.getStringResource(getContext(),
+                        hmi.common.resources.R.string.camera_more_cam_favourite_cameras);
+                mCurrentCameraList = mFavoriteCameraList;
+                break;
+            case VEHICLE_CAMERA_LIST:
+                mCameraTypeTitleString = CameraUtils.getStringResource(getContext(),
+                        hmi.common.resources.R.string.camera_more_cam_vehicle_cameras);
+                mCurrentCameraList = mVehicleCameraList;
+                break;
+            case TRAILER_CAMERA_LIST:
+                mCameraTypeTitleString = CameraUtils.getStringResource(getContext(),
+                        hmi.common.resources.R.string.camera_more_cam_trailer_cam);
+                mCurrentCameraList = mTrailerCameraList;
+                break;
+            case AUX_CAMERA_LIST:
+                mCameraTypeTitleString = CameraUtils.getStringResource(getContext(),
+                        hmi.common.resources.R.string.camera_more_cam_aux_cam);
+                mCurrentCameraList = mAuxCameraList;
+                break;
+            default:
+                TraceLog.log(Log.INFO, TAG, "Invalid Selected Category");
+                break;
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get Favorite Icon
+     * @param cameraListIndex : camera list index
+     * @param listType : camera list type
+     * @return Drawable : favorite icon
+     */
+    private Drawable getFavouriteIcon(int cameraListIndex, int listType) {
+        TraceLog.entryLog();
+        Drawable favouriteDrawable = null;
+        TraceLog.log(Log.INFO, TAG, "getFavouriteIcon mCameraList: " + mCurrentCameraList);
+        TraceLog.log(Log.INFO, TAG, "getFavouriteIcon mListType: " + listType);
+        if (listType == FAVOURITE_CAMERA_LIST) {
+            favouriteDrawable = CameraUtils.getResourceImage(getContext(),
+                    hmi.common.resources.R.drawable.ic_star_selected_64);
+        } else {
+            if (mFavoriteCameraList != null) {
+                for (int i = CONST_ZERO; i < mFavoriteCameraList.length; i++) {
+                    if (mCurrentCameraList[cameraListIndex] == mFavoriteCameraList[i]) {
+                        favouriteDrawable = CameraUtils.getResourceImage(getContext(),
+                                hmi.common.resources.R.drawable.ic_star_selected_64);
+                        TraceLog.log(Log.INFO, TAG, "getFavouriteIcon favourite: " + mCurrentCameraList);
+                        break;
+                    } else {
+                        favouriteDrawable = CameraUtils.getResourceImage(getContext(),
+                                hmi.common.resources.R.drawable.ic_star_no_fill_disabled_64);
+                        TraceLog.log(Log.INFO, TAG, "getFavouriteIcon not favourite: " + mCurrentCameraList);
+                    }
+                }
+            } else {
+                favouriteDrawable = CameraUtils.getResourceImage(getContext(),
+                        hmi.common.resources.R.drawable.ic_star_no_fill_disabled_64);
+                TraceLog.log(Log.INFO, TAG, "getFavouriteIcon null: " + mCurrentCameraList);
+            }
+        }
+        TraceLog.exitLog();
+        return favouriteDrawable;
+    }
+
+    /**
+     * @brief Method to handle default camera status after binding to service
+     */
+    public void handleDefaultCameraStatus() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "handleDefaultCameraStatus: " + mCameraStatus
+                + " LaunchMode : " + mCameraLaunchMode);
+        if (mCameraStatus != CAMERA_ACTIVATED && mCameraStatus != CAMERA_STARTED
+                && mCameraStatus != CAMERA_ACTIVATED_MANUALLY
+                && mCameraStatus != CAMERA_SWINGDOORS) {
+            if (mActivationMode == CONST_ZERO) {
+                mNormalRvcSurfaceHandler.setStartByUser(true);
+
+                switch (mCameraLaunchMode) {
+                    case CARGO_CAMERA:
+                        // If digital chmsl camera available, then need to start it as main camera (CACSS-8061)
+                        mIsStartCameraApiCalled = true;
+                        if (isDigitalChmslCameraAvailable() || mCameraType == CHMSL) {
+                            startMainCamera(mCameraLaunchMode);
+                        } else {
+                            mCameraRvcPresenter.startOptionalCamera(mStartChmsl, DEFAULT_VIEW);
+                            mNormalRvcOptCamSurfaceHandler.setCameraStopChattingActivated(false);
+                            mNormalRvcOptCamSurfaceHandler.setCameraType(CARGO_CAMERA);
+                            mNormalRvcOptCamSurfaceHandler.setActivationMode(mActivationMode);
+                        }
+                        break;
+                    case AUX_CAMERA_1:
+                        TraceLog.log(Log.INFO, TAG, "aux one camera launched");
+                        startAuxCamera(R.id.button_aux_one);
+                        break;
+                    case AUX_CAMERA_2:
+                        TraceLog.log(Log.INFO, TAG, "aux two camera launched");
+                        startAuxCamera(R.id.button_aux_two);
+                        break;
+                    case TRAILER_SURROUND_VIEW_CAM:
+                    case TRAILER_SURROUND_LEFT_VIEW:
+                    case TRAILER_SURROUND_FRONT_VIEW:
+                    case TRAILER_SURROUND_REAR_VIEW:
+                    case TRAILER_SURROUND_RIGHT_VIEW:
+                        mNormalRvcOptCamSurfaceHandler.setCameraType(TRAILER_SURROUND_CAMERA);
+                        if (mIsTrailerSvcSettingsProgrammed && mIsTrailerSvcConnected) {
+                            mIsStartCameraApiCalled = true;
+                            int trailerView = findTrailerViewType(mCameraLaunchMode);
+                            mCameraRvcPresenter.startOptionalCamera(mStartTrailer, trailerView);
+                            mIsTrailerSvcViewStarted = true;
+                            setCameraValues(TRAILER_SURROUND_CAMERA, false, false);
+                        } else {
+                            mLogUtility.info(CAMERA_RVC_FRAGMENT_TRAILER_SETTINGS_NOT_PROGRAMMED,
+                                    "mIsTrailerSvcSettingsProgrammed : " + mIsTrailerSvcSettingsProgrammed
+                                            + "mIsTrailerSvcConnected :" + mIsTrailerSvcConnected);
+                            finishCameraActivity();
+                        }
+                        break;
+                    default:
+                        mIsStartCameraApiCalled = true;
+                        startMainCamera(mCameraLaunchMode);
+                        break;
+                }
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_START_CAMERA_API_CALL);
+            } else {
+                if ((mCameraStatus == CAMERA_DEACTIVATED || mCameraStatus == CAMERA_STOPPED)
+                        && isOptionalCameraStarted()) {
+                    TraceLog.log(Log.INFO, TAG, "Update optional camera surface");
+                    updateOptionalCameraSurface(mOptnlCamera);
+                }
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to start camera
+     * @param launchMode : launch mode
+     */
+    public void startMainCamera(int launchMode) {
+        TraceLog.entryLog();
+        int cameraView = getViewToLaunch(launchMode);
+        if (cameraView != CAMERA_VIEW_INVALID) {
+            mCameraRvcPresenter.startCamera(launchMode);
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Invalid Camera Launch Mode, start camera not called");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_INVALID_CAMERA_LAUNCH_MODE);
+            finishCameraActivity();
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get camera launch Modes
+     * @param launchMode : launch mode
+     */
+    public int getViewToLaunch(int launchMode) {
+        TraceLog.entryLog();
+        int cameraView;
+        switch (launchMode) {
+            case REAR_VIEW_CAMERA_ANALOG:
+            case REAR_VIEW_CAMERA_DIGITAL:
+                cameraView = CAMERA_VIEW_REAR;
+                break;
+            case FORWARD_FACING_CAMERA:
+                cameraView = CAMERA_VIEW_FRONT_FACING;
+                break;
+            case SURROUND_VIEW_CAMERA:
+                cameraView = CAMERA_VIEW_SURROUND;
+                break;
+            case CARGO_CAMERA:
+                if (mCameraType == CHMSL) {
+                    cameraView = CAMERA_VIEW_REAR;
+                } else {
+                    cameraView = CAMERA_VIEW_DIGITAL_CHMSL;
+                }
+                break;
+            case TRG:
+                cameraView = CAMERA_VIEW_TRG;
+                break;
+            case LEFT_MIRROR_CAMERA_VIEW:
+                cameraView = CAMERA_LEFT_MIRROR_VIEW;
+                break;
+            case RIGHT_MIRROR_CAMERA_VIEW:
+                cameraView = CAMERA_RIGHT_MIRROR_VIEW;
+                break;
+            case TOP_FRONT_CAMERA:
+                cameraView = CAMERA_VIEW_TOP_FRONT;
+                break;
+            case TOP_REAR_CAMERA:
+                cameraView = CAMERA_VIEW_TOP_REAR;
+                break;
+            case FRONT_CROSS_PATH_CAMERA:
+                cameraView = CAMERA_VIEW_FRONT_CROSS_PATH;
+                break;
+            case REAR_CROSS_PATH_CAMERA:
+                cameraView = CAMERA_VIEW_REAR_CROSS_PATH;
+                break;
+            default:
+                cameraView = CAMERA_VIEW_INVALID;
+                TraceLog.log(Log.WARN, TAG, "Action Not handled");
+                break;
+
+        }
+        TraceLog.log(Log.INFO, TAG, "Camera View" + cameraView);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_LAUNCH_MODE_CAMERA_VIEW, cameraView);
+        TraceLog.exitLog();
+        return cameraView;
+    }
+
+    /**
+     * @brief Method to get optional camera status.
+     */
+    private int getOptionalCamersStatus() {
+        TraceLog.entryLog();
+        int optionalCameraStatus = CONST_ZERO;
+        HashMap optionalCameraValues = mCameraRvcPresenter.getOptionalCameraValues();
+        if (optionalCameraValues != null) {
+            mOptnlCamera = (int) optionalCameraValues.get(OPT_CAMERA);
+            TraceLog.log(Log.INFO, TAG, "optionalCamera: " + mOptnlCamera);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_OPTIONAL_CAMERA, mOptnlCamera);
+            if (mOptnlCamera != CAMERA_OPTION_MAIN) {
+                optionalCameraStatus = (int) optionalCameraValues.get(OPT_CAMERA_STATUS);
+                TraceLog.log(Log.INFO, TAG, "optionalCameraStatus: " + optionalCameraStatus);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_OPTIONAL_CAMERA_STATUS, optionalCameraStatus);
+            }
+        }
+        TraceLog.exitLog();
+        return optionalCameraStatus;
+    }
+
+    /**
+     * @brief Method to check if optional camera is started.
+     */
+    private boolean isOptionalCameraStarted() {
+        TraceLog.entryLog();
+        boolean optCamStartedStatus = false;
+        int optionalCameraStatus = getOptionalCamersStatus();
+        if (optionalCameraStatus != CAMERA_STOPPED && optionalCameraStatus != CAMERA_DEACTIVATED
+                && optionalCameraStatus != CAMERA_DEFAULT) {
+            optCamStartedStatus = true;
+        } else {
+            TraceLog.log(Log.INFO, TAG, "optionalCameraValues is null");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_OPTIONAL_CAMERA_VALUES_NULL);
+        }
+        TraceLog.exitLog();
+        return optCamStartedStatus;
+    }
+
+    /**
+     * @brief Method to check launch mode is of optional camera
+     * @return boolean : launch mode opt cam match status
+     */
+    private boolean isLaunchModeIsOfOptionalCamera() {
+        TraceLog.entryLog();
+        boolean isOptCamLaunchMode = false;
+        if (mCameraLaunchMode == AUX_CAMERA_1 || mCameraLaunchMode == AUX_CAMERA_2
+                || mCameraLaunchMode == TRAILER_SURROUND_VIEW_CAM
+                || mCameraLaunchMode == TRAILER_SURROUND_REAR_VIEW
+                || mCameraLaunchMode == TRAILER_SURROUND_FRONT_VIEW
+                || mCameraLaunchMode == TRAILER_SURROUND_LEFT_VIEW
+                || mCameraLaunchMode == TRAILER_SURROUND_RIGHT_VIEW) {
+            isOptCamLaunchMode = true;
+        } else if (mCameraLaunchMode == CARGO_CAMERA
+                && !isDigitalChmslCameraAvailable() && mCameraType != CHMSL) {
+            isOptCamLaunchMode = true;
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Launch mode is not of optional camera");
+        }
+        TraceLog.exitLog();
+        return isOptCamLaunchMode;
+    }
+
+    /**
+     * @brief Method to update optional camera surface.
+     * @param optionalCamera : optional camera value
+     */
+    private void updateOptionalCameraSurface(int optionalCamera) {
+        TraceLog.entryLog();
+        //Fix for setting activation mode based on reverse gear status
+        if (mCameraRvcPresenter.getReverseGearActivatedStatus()) {
+            mActivationMode = CAMERA_ACTIVATED;
+        }
+        mNormalRvcOptCamSurfaceHandler.setActivationMode(mActivationMode);
+        mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+        mNormalRvcOptCamSurfaceHandler.setIsOptCamCanvasDrawn(false);
+        if (optionalCamera == mStartAux1) {
+            setCameraValues(AUX_CAMERA_1, false, false);
+            mNormalRvcOptCamSurfaceHandler.setCameraType(AUX_CAMERA);
+            mIsAuxCamStarted = true;
+            mIsAuxCam1Started = true;
+            mIsAuxCam2Started = false;
+            mIsCargoCamStarted = false;
+            mIsRvcActivated = false;
+            mAuxType = mStartAux1;
+            drawOptCamCanvas();
+        } else if (optionalCamera == mStartAux2) {
+            setCameraValues(AUX_CAMERA_2, false, false);
+            mNormalRvcOptCamSurfaceHandler.setCameraType(AUX_CAMERA);
+            mIsAuxCamStarted = true;
+            mIsAuxCam1Started = false;
+            mIsAuxCam2Started = true;
+            mIsCargoCamStarted = false;
+            mIsRvcActivated = false;
+            mAuxType = mStartAux2;
+            drawOptCamCanvas();
+        } else if (optionalCamera == mStartTrailer) {
+            mIsTrailerSvcViewStarted = true;
+            mNormalRvcOptCamSurfaceHandler.setCameraType(TRAILER_SURROUND_CAMERA);
+            setCameraValues(TRAILER_SURROUND_CAMERA, false, true);
+            drawOptCamCanvas();
+        } else if (optionalCamera == mStartChmsl) {
+            setCameraValues(CARGO_CAMERA, false, true);
+            mIsAuxCamStarted = false;
+            mIsAuxCam1Started = false;
+            mIsAuxCam2Started = false;
+            mIsCargoCamStarted = true;
+            mIsRvcActivated = false;
+            drawCanvas();
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Update optional camera surface: Selected optional camera not handled");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to launch trailer SVC settings screen
+     */
+    private void launchTrailerSvcSettingsScreen() {
+        TraceLog.entryLog();
+        Intent intent = new Intent();
+        intent.setComponent(new ComponentName(VF_HMI_PACKAGE_NAME, VF_HMI_PACKAGE_NAME + VF_HMI_ACTIVITY_NAME));
+        intent.putExtra(TRAILER_SETTINGS_SCREEN_LAUNCH_STRING, true);
+        if (getContext() != null) {
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_START_TRAILER_SETTINGS_SCREEN);
+            getContext().startActivity(intent);
+        } else {
+            TraceLog.log(Log.WARN, TAG, "Application context is null");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check that whether available chmsl camera is digital or nor
+     * @return boolean : isDigitalChmslAvailable
+     */
+    private boolean isDigitalChmslCameraAvailable() {
+        TraceLog.entryLog();
+        boolean isDigitalChmslAvailable = false;
+        if (mCameraRvcPresenter.getSurroundViewCamAvailability()
+                && mCameraRvcPresenter.getCargoCamAvailability()) {
+            isDigitalChmslAvailable = true;
+        }
+        TraceLog.log(Log.INFO, TAG, "isDigitalChmslCameraAvailable: " + isDigitalChmslAvailable);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_DIGIATL_CHMSL_CAMERA_AVAILABLE, isDigitalChmslAvailable);
+        TraceLog.exitLog();
+        return isDigitalChmslAvailable;
+    }
+
+    /**
+     * @brief Method to find out the trailer view type from launch mode
+     * @param cameraLaunchMode : camera launch mode
+     * @return int : trailer view type
+     */
+    private int findTrailerViewType(int cameraLaunchMode) {
+        TraceLog.entryLog();
+        int trailerViewType;
+        switch (cameraLaunchMode) {
+            case TRAILER_SURROUND_VIEW_CAM:
+                trailerViewType = TRAILER_VIEW_SURROUND;
+                break;
+            case TRAILER_SURROUND_REAR_VIEW:
+                trailerViewType = TRAILER_VIEW_REAR;
+                break;
+            case TRAILER_SURROUND_FRONT_VIEW:
+                trailerViewType = TRAILER_VIEW_FRONT;
+                break;
+            case TRAILER_SURROUND_LEFT_VIEW:
+                trailerViewType = TRAILER_VIEW_LEFT;
+                break;
+            case TRAILER_SURROUND_RIGHT_VIEW:
+                trailerViewType = TRAILER_VIEW_RIGHT;
+                break;
+            default:
+                trailerViewType = DEFAULT_VIEW;
+                break;
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_FIND_TRAILER_SVC_VIEW, trailerViewType);
+        TraceLog.log(Log.INFO, TAG, "findTrailerViewType: " + trailerViewType);
+        TraceLog.exitLog();
+        return trailerViewType;
+    }
+
+    /**
+     * @brief Method to set camera start is triggered by user.
+     */
+    private void setManuallyActivated() {
+        if (mActivationMode == CONST_ZERO) {
+            mNormalRvcSurfaceHandler.setStartByUser(true);
+            TraceLog.log(Log.INFO, TAG, "Camera started by user");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_STARTED_BY_USER);
+        }
+    }
+
+    /**
+     * @brief Method to check if optional camera is launched.
+     * @param cameraLaunchMode : camera launch mode
+     */
+    private boolean isOptCamLaunched(int cameraLaunchMode) {
+        TraceLog.entryLog();
+        boolean isOptCamLaunched = false;
+        if ((cameraLaunchMode == AUX_CAMERA_1 || cameraLaunchMode == AUX_CAMERA_2
+                || (cameraLaunchMode == CARGO_CAMERA && !isDigitalChmslCameraAvailable()
+                && mCameraType != CHMSL)) && !mIsRvcActivated) {
+            isOptCamLaunched = true;
+        }
+        if ((mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM)
+                && (mIsAuxCamStartedViaMoreCams || mIsAuxCam1Started || mIsAuxCam2Started || mIsAuxCamStarted)) {
+            isOptCamLaunched = true;
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_OPT_CAM_LAUNCHED,
+                "cameraLaunchMode:" + cameraLaunchMode + " isOptCamLaunched:" + isOptCamLaunched);
+        TraceLog.log(Log.INFO, TAG, "isOptCamLaunched: " + isOptCamLaunched);
+        TraceLog.exitLog();
+        return isOptCamLaunched;
+    }
+
+    /**
+     * @brief Method to get optional cameras.
+     */
+    private void getCameraOptions() {
+        TraceLog.entryLog();
+        mOptionalCamera = mCameraRvcPresenter.getOptionalCamera();
+        if (mOptionalCamera != null) {
+            TraceLog.log(Log.INFO, TAG, "getCameraOptions: " + Arrays.toString(mOptionalCamera));
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_CAM_OPTIONS, Arrays.toString(mOptionalCamera));
+            mapLaunchMode();
+        } else {
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_CAM_OPTIONS_NULL);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get vehicle model.
+     */
+    private void getVehicleModel() {
+        TraceLog.entryLog();
+        mVehicleModel = mCameraRvcPresenter.getVehicleModel();
+        mNormalRvcSurfaceHandler.setVehicleModel(mVehicleModel);
+        TraceLog.log(Log.INFO, TAG, "getVehicleModel: " + mVehicleModel);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_VEHICLE_MODEL, mVehicleModel);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get pnet vehicle model.
+     */
+    public int getPnetVehicleModel() {
+        TraceLog.entryLog();
+        mPnetVehicleModel = mCameraRvcPresenter.getPnetVehicleModel();
+        mNormalRvcSurfaceHandler.setPnetVehicleModel(mPnetVehicleModel);
+        TraceLog.log(Log.INFO, TAG, "getPnetVehicleModel: " + mPnetVehicleModel);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_PNET_VEHICLE_MODEL, mPnetVehicleModel);
+        TraceLog.exitLog();
+        return mPnetVehicleModel;
+    }
+
+    /**
+     * @brief Method to get park info status.
+     */
+    private void updateParkInfoStatus() {
+        mCameraRvcPresenter.updateParkInfoStatus();
+    }
+
+    /**
+     * @brief Method to get status pam
+     */
+    private void updateStatusPam() {
+        mCameraRvcPresenter.updateStatusPam();
+    }
+
+    /**
+     * @brief Method to get camera type.
+     */
+    private void getCameraType() {
+        TraceLog.entryLog();
+        mCameraType = mCameraRvcPresenter.getCameraType();
+        mNormalRvcSurfaceHandler.setCameraType(mCameraType);
+        TraceLog.log(Log.INFO, TAG, "getCameraType: " + mCameraType);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_CAMERA_TYPE, mCameraType);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get display view.
+     */
+    private void getDisplayView() {
+        TraceLog.entryLog();
+        mSvcDisplayView = mCameraRvcPresenter.getDisplayView();
+        mNormalRvcSurfaceHandler.setDisplayView(mSvcDisplayView);
+        TraceLog.log(Log.INFO, TAG, "getDisplayView: " + mSvcDisplayView);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_DISPLAY_VIEW, mSvcDisplayView);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get camera closed status
+     * @return boolean : all cameras closed or not
+     */
+    private boolean  isAllCamerasAreClosed() {
+        TraceLog.entryLog();
+        boolean isAllCameraClosed = mCameraRvcPresenter.isAllCamerasAreClosed();
+        TraceLog.log(Log.INFO, TAG, "isAllCameraClosed: " + isAllCameraClosed);
+        mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_IS_ALL_CAMERA_CLOSED, isAllCameraClosed);
+        TraceLog.exitLog();
+        return isAllCameraClosed;
+    }
+
+    /**
+     * @brief Method to get Aux Camera Button Status
+     */
+    private void getAuxCameraButtonStatus() {
+        TraceLog.entryLog();
+        mAuxButtonStatus = mCameraRvcPresenter.getAuxCameraButtonStatus();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get THA Status
+     */
+    private void getThaStatus() {
+        TraceLog.entryLog();
+        mThaStatus = mCameraRvcPresenter.getThaStatus();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get GearEngaged Status
+     */
+    private void getGearEngagedStatus() {
+        TraceLog.entryLog();
+        mGearEngagedStatus = mCameraRvcPresenter.getGearEngagedStatus();
+        TraceLog.log(Log.INFO, TAG, "getGearEngagedStatus: " + mGearEngagedStatus);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check trailer hitch assist function is available
+     * @return boolean :  trailer hitch assist function available or not
+     */
+    private boolean isTrailerHitchAssistFunctionAvailable() {
+        TraceLog.entryLog();
+        boolean isTrailerHitchAssistFunctionAvailable = mCameraRvcPresenter.isTrailerHitchAssistFunctionAvailable();
+        TraceLog.log(Log.INFO, TAG, "isTrailerHitchAssistFunctionAvailable: " + isTrailerHitchAssistFunctionAvailable);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_TRAILER_HITCH_ASSIST_FUNCTION_AVAILABLE,
+                isTrailerHitchAssistFunctionAvailable);
+        TraceLog.exitLog();
+        return isTrailerHitchAssistFunctionAvailable;
+    }
+
+    /**
+     * @brief Method to update aux camera button visibility
+     */
+    private boolean updateAuxCamButtonVisibility() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_UPDT_AUX_BTN_VISIBILITY,
+                         new Integer[]{mPnetVehicleModel, mAuxButtonStatus, mCameraType});
+        boolean isAuxCamButtonVisibility = true;
+        if ((mIsVehicleModelSupported) && (mStartedCamera != AUX_CAMERA_1) && (mStartedCamera != AUX_CAMERA_2)) {
+            boolean revGearStatus = mCameraRvcPresenter.getReverseGearActivatedStatus();
+            TraceLog.log(Log.INFO, TAG, "updateAuxCamButtonVisibility - THA status : " + mThaStatus);
+            TraceLog.log(Log.INFO, TAG, "updateAuxCamButtonVisibility - revGearStatus : " + revGearStatus);
+            TraceLog.log(Log.INFO, TAG, "updateAuxCamButtonVisibility - mGearEngagedStatus : " + mGearEngagedStatus);
+            if ((mAuxButtonStatus == NormalRvcAppServiceConstants.IAuxCameraStatus.NOT_AVAILABLE
+                    && mVehicleModel != DT25) || ((mThaStatus == NormalRvcAppServiceConstants.ITHAStatus.ENGAGED
+                            || mThaStatus == NormalRvcAppServiceConstants.ITHAStatus.ENABLED)
+                    && ((revGearStatus && mCameraType == TRSC_RVCM)
+                    || ((mGearEngagedStatus == NormalRvcAppServiceConstants.IGearEngagedStatus.R)
+                    && isTrailerHitchAssistFunctionAvailable() && mCameraType == CVADAS)) && mVehicleModel == DT25)) {
+                mShowCameras[INDEX_AUX1_BUTTON] = CAMERA_BUTTON_DISABLED;
+                mShowCameras[INDEX_AUX2_BUTTON] = CAMERA_BUTTON_DISABLED;
+                mShowCameras[INDEX_AUX_BUTTON] = CAMERA_BUTTON_DISABLED;
+                mShowCameras[INDEX_ZOOM_BUTTON] = CAMERA_BUTTON_DISABLED;
+                //CACCDF-143487 Aux and Zoom button touch issue
+                /*resetOptCameraButtonVisibility();
+                resetZoomCameraButtonVisibility();*/
+                isAuxCamButtonVisibility = false;
+            } else {
+                mapLaunchMode();
+            }
+        }
+
+        boolean ret = false;
+        if (mAuxCamButtonVisibility != isAuxCamButtonVisibility) {
+            mAuxCamButtonVisibility = isAuxCamButtonVisibility;
+            ret = true;
+        }
+        TraceLog.exitLog();
+        return ret;
+    }
+
+    /**
+     * @brief Method to get Touch control status.
+     * @return boolean : role state
+     */
+    private boolean getTouchControlState() {
+        boolean rolestate = mCameraRvcPresenter.getTouchControlStatus();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_TOUCH_CONTROL_STATE, rolestate);
+        TraceLog.log(Log.INFO, TAG, "getTouchControlState: " + rolestate);
+        return rolestate;
+    }
+
+    /**
+     * @brief Android life cycle method onResume.
+     */
+    @Override
+    public void onResume() {
+        super.onResume();
+        TraceLog.log(Log.INFO, TAG, "Inside onResume()");
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ONRESUME, "START");
+        if (mIsNeedToStopCameraInOnStop) {
+            mIsNeedToStopCameraInOnStop = false;
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Start camera API not called");
+            mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ON_RESUME_NEED_TO_STOP_FALSE);
+        }
+        if (mBindStatus == BIND_SUCCESS) {
+            int cameraStatus = mCameraRvcPresenter.getCameraStatus();
+            if (cameraStatus == CAMERA_DEACTIVATED) {
+                handleCameraStatus();
+            }
+            if (mIsInsideOnStop) {
+                mIsInsideOnStop = false;
+                addButtonForTouch();
+                TraceLog.log(Log.INFO, TAG, "Inside mIsInsideOnStop");
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_MINSIDEONSTOP);
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "camera service not binded yet");
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ONRESUME, "STOP");
+    }
+
+    /**
+     * @brief Android life cycle method onPause.
+     */
+    @Override
+    public void onPause() {
+        super.onPause();
+        ActivityManager activityManager = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        List<ActivityManager.RunningTaskInfo> taskInfo = activityManager.getRunningTasks(MAX_NUM);
+        if (taskInfo != null) {
+            if (taskInfo.size() > CONST_ZERO) {
+                if (taskInfo.get(CONST_ZERO).topActivity.getClassName().equals(this.getClass().getName())) {
+                    TraceLog.log(Log.INFO, TAG, "Recent button tap");
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ONPAUSE, "Recent button tap");
+                    return;
+                }
+            } else {
+                TraceLog.log(Log.INFO, TAG, "No running tasks");
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Task info is null");
+        }
+        activityManager.moveTaskToFront(getActivity().getTaskId(),
+                ActivityManager.MOVE_TASK_NO_USER_ACTION);
+
+        if (mIsStartCameraApiCalled) {
+            mIsNeedToStopCameraInOnStop = true;
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ONPAUSE_SET_STOP_CAMERA_STATUS);
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Inside onPause(), start camera API not called");
+            mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_ON_PAUSE_NEED_TO_START_FALSE);
+        }
+
+        TraceLog.log(Log.INFO, TAG, "Inside onPause()");
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ONPAUSE);
+    }
+
+    /**
+     * @brief Method to draw text and button on the canvas of the surface.
+     */
+    private void drawCanvas() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_DRAW_CANVAS_STARTED_CAMERA, mStartedCamera);
+        getVideoInputStatus();
+        if (!isCamUnavailable()) {
+            if (mStartedCamera == CARGO_CAMERA && mCameraType != CHMSL) {
+                if (mSurface != null) {
+                    mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+                }
+                mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(CAMERA_STARTED);
+                drawCanvasMain();
+            } else {
+                checkSvcViews();
+                if (mIsCautionMessageDelayExpired && !mIsCameraNotInPositionDelayExpired) {
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(DRAW_CANVAS_AFTER_CAUTION_MSG_DELAY);
+                } else if (!mIsCautionMessageDelayExpired) {
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(DRAW_CANVAS);
+                    drawCanvasMain();
+                } else {
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_NOT_IN_POSITION_TEXT_CLOSE);
+                }
+            }
+        } else {
+            drawUnavailableCautionMessage();
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to draw text and button on the canvas of the surface after 5 secs.
+     */
+    private void drawCanvasMain() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "mIsCautionMessageDelayExpired : " + mIsCautionMessageDelayExpired);
+        mAction = new Runnable() {
+            @Override
+            public void run() {
+                mIsCautionMessageDelayExpired = true;
+                if (!isCamUnavailable()) {
+                    if (mVehicleModel == DUCATO || mVehicleModel == PROMASTER || (mCameraType
+                            == REAR_VIEW_CAMERA_ANALOG && mStartedCamera != CARGO_CAMERA)) {
+                        if (mStartedCamera == AUX_CAMERA_1 || mStartedCamera == AUX_CAMERA_2) {
+                            mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(DRAW_CANVAS_AFTER_CAUTION_MSG_DELAY);
+                        } else {
+                            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_NOT_IN_POSITION_TEXT_CLOSE);
+                        }
+                    } else {
+                        if ((mStartedCamera == CARGO_CAMERA && mCameraType != CHMSL) || mIsTrailerSvcViewStarted) {
+                            if (mIsTrailerSvcViewStarted) {
+                                mIsOptCamDelayExpired = true;
+                            }
+                            mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(DRAW_CANVAS_AFTER_CAUTION_MSG_DELAY);
+                        } else {
+                            if (mStartedCamera == MAIN_CAMERA || mCameraType == CHMSL) {
+                                mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_DRAW_MAIN_INSIDE, mCameraType);
+                                if (!mIsCameraNotInPositionDelayExpired) {
+                                    mNormalRvcSurfaceHandler.sendEmptyMessage(DRAW_CANVAS_AFTER_CAUTION_MSG_DELAY);
+                                    cameraNotInPositionTextClose();
+                                } else {
+                                    if (!mIsMoreCamsVisible) {
+                                        mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_NOT_IN_POSITION_TEXT_CLOSE);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (mStartedCamera == CARGO_CAMERA && mCameraType != CHMSL) {
+                        mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(CAMERA_UNAVAILABLE_MESSAGE);
+                    } else {
+                        if (mStartedCamera == MAIN_CAMERA || mCameraType == CHMSL) {
+                            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_UNAVAILABLE_MESSAGE);
+                            cameraNotInPositionTextClose();
+                        } else {
+                            if (mIsTrailerSvcViewStarted) {
+                                mIsOptCamDelayExpired = true;
+                            }
+                            mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(CAMERA_UNAVAILABLE_MESSAGE);
+                        }
+                    }
+                }
+            }
+        };
+        mHandlerInstance.postDelayed(mAction, HANDLER_DELAY);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get video input status.
+     */
+    private void getVideoInputStatus() {
+        int cameraVideoStatus = mCameraRvcPresenter.getVideoInputStatus();
+        mIsVideoInputMiss = (cameraVideoStatus == CONST_TWO) ? true : false;
+        if (!isOptCamActive() && !mIsTrailerSvcViewStarted) {
+            mNormalRvcSurfaceHandler.setCameraVideoStatus(cameraVideoStatus);
+        } else {
+            mNormalRvcOptCamSurfaceHandler.setCameraVideoStatus(cameraVideoStatus);
+        }
+        mIsCameraUnavailable = mIsVideoInputMiss;
+        TraceLog.log(Log.INFO, TAG, "getVideoInputStatus() _ mIsVideoInoutMiss :" + mIsVideoInputMiss);
+        TraceLog.log(Log.INFO, TAG, "video status " + cameraVideoStatus);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_VIDEO_INPUT_STATUS, cameraVideoStatus);
+    }
+
+    /**
+     * @brief Method to draw blue screen camera with available msg.
+     */
+    public void drawUnavailableCautionMessage() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_DRAW_UNAVAILABLE);
+        if (mHandlerInstance != null) {
+            TraceLog.log(Log.WARN, "TAG", "mIsBlueScreenAlreadyDraw :" + mIsBlueScreenAlreadyDraw
+                    + " mCameraType :" + mCameraType + "mLeverPosition : " + mLeverPosition);
+            /**
+             * checking to prevent resetting check_entire_surrondings caution message in FFC when
+             * lever position changed to N or D
+             */
+            if (mIsBlueScreenAlreadyDraw && (mCameraType == SURROUND_VIEW_CAMERA
+                    || mCameraType == TRSC_CVPM) && (mLeverPosition == CONST_THREE || mLeverPosition == CONST_FOUR)) {
+                mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_BLUE_SCREEN_DRAW_TRUE);
+            } else {
+                mIsBlueScreenAlreadyDraw = true;
+                mHandlerInstance.removeCallbacksAndMessages(null);
+                mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_BLUE_SCREEN_DRAW_FALSE);
+            }
+
+        } else {
+            TraceLog.log(Log.INFO, TAG, "mHandlerInstance is null");
+        }
+        if (mStartedCamera == MAIN_CAMERA || mCameraType == CHMSL) {
+            mNormalRvcOptCamSurfaceHandler.removeCallbacksAndMessages(null);
+            if (mIsCautionMessageDelayExpired) {
+                mIsCautionMessageDelayExpired = false;
+                mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_CAUTION_MESSAGE_EXPIRED);
+            }
+            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_AVAILABLE_MSG_BLUE_SCREEN);
+            drawCanvasMain();
+        } else {
+            mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+            mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(CAMERA_AVAILABLE_MSG_BLUE_SCREEN);
+            TraceLog.log(Log.INFO, TAG, "drawUnavailableCautionMessage() _ mIsVideoInoutMiss :" + mIsVideoInputMiss);
+            if (mStartedCamera == AUX_CAMERA_1 || mStartedCamera == AUX_CAMERA_2) {
+                mAuxcameraBlueScreenShown = true;
+            } else {
+                mAuxcameraBlueScreenShown = false;
+            }
+            drawCanvasMain();
+        }
+        TraceLog.log(Log.INFO, TAG, "mIsBlueScreenAlreadyDraw : " + mIsBlueScreenAlreadyDraw);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to draw button on the canvas of the surface.
+     * @param canvas : canvas of surface.
+     * @param cameraUnavailable : camera unavailable status.
+     */
+    public void drawCloseButton(Canvas canvas, boolean cameraUnavailable) {
+        TraceLog.entryLog();
+        if (isCloseButtonAvailable()) {
+            RelativeLayout relativeLayout = new RelativeLayout(getContext());
+            relativeLayout.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            if (getContext() != null) {
+                LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(
+                        Context.LAYOUT_INFLATER_SERVICE);
+                if (inflater != null) {
+                    View view = null;
+                    if (ScreenResolution.getInstance(getContext()).getScreenSize()
+                            == CommonControlConstants.ScreenSize.TEN_POINT_TWO_FIVE_INCH && mVehicleModel == BEV) {
+                        view = inflater.inflate(R.layout.layout_canvas_closebutton_1152_width, null);
+                    } else {
+                        //CACAQ-24801 To set the direction of close button to LTR for CVADAS
+                        if (mCameraType == CVADAS) {
+                            view = inflater.inflate(R.layout.layout_canvas_closebutton_cvadas, null);
+                        } else {
+                            view = inflater.inflate(R.layout.layout_canvas_closebutton, null);
+                        }
+                    }
+                    ConstraintLayout closeButtonLayout = view.findViewById(R.id.close_button_container);
+                    if (cameraUnavailable) {
+                        closeButtonLayout.setBackgroundColor(getResources()
+                                .getColor(hmi.common.resources.R.color.transparent));
+                    }
+                    relativeLayout.addView(view);
+                }
+            }
+            relativeLayout.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            relativeLayout.layout(CONST_ZERO, CONST_ZERO, CONST_ZERO, CONST_ZERO);
+            relativeLayout.draw(canvas);
+            TraceLog.log(Log.INFO, TAG, "Inside drawCloseButton");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_DRAW_CLOSE_BUTTON);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to add touch buttons.
+     * @param shouldRemoveTouchBtn : boolean value to check if touch button needs to removed and added.
+     */
+    public void addWindowMgrBtns(boolean shouldRemoveTouchBtn) {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_OPT_SURFACE_HANDLER_TO_ADD_WINDOWMGR_BTNS, shouldRemoveTouchBtn);
+        if (shouldRemoveTouchBtn) {
+            removeButtonForTouch();
+            addButtonForTouch();
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_ADD_WINDOW_MGR_BUTTONS, shouldRemoveTouchBtn);
+        TraceLog.log(Log.INFO, TAG, "addWindowMgrBtns shouldRemoveTouchBtn:" + shouldRemoveTouchBtn);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to map corresponding launch mode for optional cameras.
+     */
+    private void mapLaunchMode() {
+        TraceLog.entryLog();
+        if (mOptionalCamera != null) {
+            TraceLog.log(Log.INFO, TAG, "Maping launch mode : mOptionalCamera Not null");
+            for (int pos = CONST_ZERO; pos < mOptionalCamera.length; pos++) {
+                int camera = mOptionalCamera[pos];
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_CAMERA_INDEX, pos);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_CAMERA, camera);
+                mAuxAvailability = mCameraRvcPresenter.getAuxCameraAvailability();
+                switch (camera) {
+                    case OPTION_CAMTYPE_NONE:
+                        if (mCameraType == REAR_VIEW_CAMERA_DIGITAL
+                                || mCameraType == REAR_VIEW_CAMERA_ANALOG) {
+                            mShowCameras[INDEX_BACKUP_BUTTON] = CAMERA_BUTTON_ENABLED;
+                        } else if (mCameraType == CHMSL) {
+                            mShowCameras[INDEX_CARGO_BUTTON] = CAMERA_BUTTON_ENABLED;
+                        } else {
+                            TraceLog.log(Log.INFO, TAG, "Maping launch mode : "
+                                    + "OPTION_CAMTYPE_NONE conditions not handled");
+                        }
+                        break;
+                    case OPTION_CAMTYPE_CHMSL:
+                        mShowCameras[INDEX_CARGO_BUTTON] = CAMERA_BUTTON_ENABLED;
+                        mShowCameras[INDEX_BACKUP_BUTTON] = CAMERA_BUTTON_ENABLED;
+                        break;
+                    case OPTION_CAMTYPE_AUX1:
+                    case OPTION_CAMTYPE_AUX2:
+                        if (mAuxAvailability != null) {
+                            TraceLog.log(Log.INFO, TAG, "mAuxAvailability1: " + mAuxAvailability.get(AUX_CAMERA_1));
+                            TraceLog.log(Log.INFO, TAG, "mAuxAvailability2: " + mAuxAvailability.get(AUX_CAMERA_2));
+                            if (mAuxAvailability.get(AUX_CAMERA_1) != null
+                                    && mAuxAvailability.get(AUX_CAMERA_1).booleanValue()) {
+                                mShowCameras[INDEX_AUX1_BUTTON] = CAMERA_BUTTON_ENABLED;
+                            }
+                            if (mAuxAvailability.get(AUX_CAMERA_2) != null
+                                    && mAuxAvailability.get(AUX_CAMERA_2).booleanValue()) {
+                                if (mAuxAvailability.get(AUX_CAMERA_1) != null
+                                        && mAuxAvailability.get(AUX_CAMERA_1).booleanValue()) {
+                                    mShowCameras[INDEX_AUX2_BUTTON] = CAMERA_BUTTON_ENABLED;
+                                } else {
+                                    mShowCameras[INDEX_AUX1_BUTTON] = CAMERA_BUTTON_ENABLED;
+                                }
+                            }
+                        }
+                        mShowCameras[INDEX_AUX_BUTTON] = CAMERA_BUTTON_ENABLED;
+                        if (mCameraType == REAR_VIEW_CAMERA_DIGITAL
+                                || mCameraType == REAR_VIEW_CAMERA_ANALOG) {
+                            mShowCameras[INDEX_BACKUP_BUTTON] = CAMERA_BUTTON_ENABLED;
+                        }
+                        break;
+                    default:
+                        mLogUtility.warn(CAMERA_RVC_FRAGMENT_OPT_CAMTYPE_NOT_HANDLED);
+                        break;
+                }
+                if (pos == CONST_ZERO) {
+                    if (mOptionalCamera[pos] == OPTION_CAMTYPE_CHMSL) {
+                        mStartChmsl = CAMERA_TARGET_OPTION_SUB1;
+                    } else if (mOptionalCamera[pos] == OPTION_CAMTYPE_AUX1) {
+                        mStartAux1 = CAMERA_TARGET_OPTION_SUB1;
+                    } else if (mOptionalCamera[pos] == OPTION_CAMTYPE_AUX2) {
+                        mStartAux2 = CAMERA_TARGET_OPTION_SUB1;
+                    } else if (mOptionalCamera[pos] == OPTION_CAMTYPE_TRAILER) {
+                        mStartTrailer = CAMERA_TARGET_OPTION_SUB1;
+                    } else {
+                        TraceLog.log(Log.INFO, TAG, "Not Handled " + mOptionalCamera[pos]);
+                    }
+                }
+                if (pos == CONST_ONE) {
+                    if (mOptionalCamera[pos] == OPTION_CAMTYPE_CHMSL) {
+                        mStartChmsl = CAMERA_TARGET_OPTION_SUB2;
+                    } else if (mOptionalCamera[pos] == OPTION_CAMTYPE_AUX1) {
+                        mStartAux1 = CAMERA_TARGET_OPTION_SUB2;
+                    } else if (mOptionalCamera[pos] == OPTION_CAMTYPE_AUX2) {
+                        mStartAux2 = CAMERA_TARGET_OPTION_SUB2;
+                    } else if (mOptionalCamera[pos] == OPTION_CAMTYPE_TRAILER) {
+                        mStartTrailer = CAMERA_TARGET_OPTION_SUB2;
+                    } else {
+                        TraceLog.log(Log.INFO, TAG, "Not Handled " + mOptionalCamera[pos]);
+                    }
+                }
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Maping launch mode : mOptionalCamera null");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_OPTIONAL_CAMERA_NULL);
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_CHMSL, mStartChmsl);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_AUX1, mStartAux1);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_AUX2, mStartAux2);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MAP_LAUNCH_MODE_TRAILER, mStartTrailer);
+        TraceLog.log(Log.INFO, TAG, "map launch mode: chmsl " + mStartChmsl);
+        TraceLog.log(Log.INFO, TAG, "map launch mode: aux1 " + mStartAux1);
+        TraceLog.log(Log.INFO, TAG, "map launch mode: aux2 " + mStartAux2);
+        TraceLog.log(Log.INFO, TAG, "map launch mode: trailer " + mStartTrailer);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to add camera shortcut icons to canvas.
+     * @param canvas : canvas of surface.
+     */
+    public void drawShortcutCameraIcons(Canvas canvas) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "Inside drawShortcutCameraIcons");
+        if (mIsRoleChanged && (!isSvcOrFfcOrTrscCvpm() || isOptCamLaunched(mCameraLaunchMode))
+                && !mIsTrailerSvcViewStarted) {
+            RelativeLayout relativeLayout = new RelativeLayout(getContext());
+            relativeLayout.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            if (getContext() != null) {
+                LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(
+                        Context.LAYOUT_INFLATER_SERVICE);
+                if (inflater != null) {
+                    View view;
+                    //CACAQ-24801 To set the direction of Aux button to LTR for CVADAS
+                    if (mCameraType == CVADAS) {
+                        view = inflater.inflate(R.layout.layout_canvas_cvadas_camera_buttons, null);
+                    } else {
+                        view = inflater.inflate(R.layout.layout_canvas_camera_buttons, null);
+                    }
+                    mZoomImage = view.findViewById(R.id.imgViewZoom);
+                    TraceLog.log(Log.INFO, TAG, "Camera button layout inflated");
+                    if (!isOptCamActive() && !mIsTrailerSvcViewStarted) {
+                        if ((mCameraType == REAR_VIEW_CAMERA_DIGITAL || mCameraType == TRSC_RVCM)
+                                && mVehicleModel != BEV && mVehicleModel != DUCATO
+                                && mVehicleModel != PROMASTER && mVehicleModel != JUNIORJEEP
+                                && !mNormalRvcSurfaceHandler.isCameraUnAvailable()) {
+                            Drawable drawable = null;
+                            mZoomState = mCameraRvcPresenter.getZoomButtonStatus();
+                            TraceLog.log(Log.INFO, TAG, "drawZoomButton mZoomState: " + mZoomState);
+                            mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_ZOOM_BUTTON_STATE, mZoomState);
+                            switch (mZoomState) {
+                                case CameraConstants.DISPLAY_ZOOM_BUTTON_PLUS:
+                                    drawable = CameraUtils.getResourceImage(getContext(),
+                                            hmi.common.resources.R.drawable.ic_zoom_in_active);
+                                    break;
+                                case CameraConstants.DISPLAY_ZOOM_BUTTON_MINUS:
+                                    drawable = CameraUtils.getResourceImage(getContext(),
+                                            hmi.common.resources.R.drawable.ic_zoom_out_active);
+                                    break;
+                                case CameraConstants.GRAY_OUT_ZOOM_BUTTON:
+                                    drawable = CameraUtils.getResourceImage(getContext(),
+                                            hmi.common.resources.R.drawable.ic_zoom_in_disabled);
+                                    break;
+                                default:
+                                    TraceLog.log(Log.INFO, TAG, "Zoom state not handled ");
+                                    break;
+                            }
+                            if (mZoomImage != null) {
+                                mZoomImage.setImageDrawable(drawable);
+                                if (mZoomState == CameraConstants.GRAY_OUT_ZOOM_BUTTON) {
+                                    if (mZoomButton != null) {
+                                        mZoomButton.setSoundEffectsEnabled(false);
+                                    }
+                                } else {
+                                    if (mZoomButton != null) {
+                                        mZoomButton.setSoundEffectsEnabled(true);
+                                    }
+                                }
+                            }
+                            if (mShowCameras != null) {
+                                if (mZoomState != ZOOM_BUTTON_STATUS_INVALID) {
+                                    if ((mIsVehicleModelSupported) && mCameraType == TRSC_RVCM
+                                            && ((mAuxButtonStatus == NormalRvcAppServiceConstants
+                                            .IAuxCameraStatus.NOT_AVAILABLE && mVehicleModel != DT25)
+                                            || ((mThaStatus == NormalRvcAppServiceConstants.ITHAStatus.ENGAGED
+                                            || mThaStatus == NormalRvcAppServiceConstants.ITHAStatus.ENABLED)
+                                            && mCameraRvcPresenter.getReverseGearActivatedStatus()
+                                            && mVehicleModel == DT25))) {
+                                        mShowCameras[INDEX_ZOOM_BUTTON] = CAMERA_BUTTON_DISABLED;
+                                    } else {
+                                        mShowCameras[INDEX_ZOOM_BUTTON] = CAMERA_BUTTON_ENABLED;
+                                    }
+                                    mLogUtility.info(CAMERA_RVC_FRAGMENT_DRAW_ON_SCREEN_BUTTON_RVC,
+                                            Arrays.toString(mShowCameras));
+                                } else {
+                                    TraceLog.log(Log.WARN, TAG, "Invalid zoom state");
+                                }
+                            } else {
+                                TraceLog.log(Log.WARN, TAG, "mShowCameras is null");
+                            }
+                            TraceLog.log(Log.INFO, TAG, "Zoom Button added");
+                            mLogUtility.info(CAMERA_RVC_FRAGMENT_DRAW_ZOOM_BUTTON);
+                        } else {
+                            TraceLog.log(Log.INFO, TAG, "camera unavailable hide Zoom");
+                            mShowCameras[INDEX_ZOOM_BUTTON] = CAMERA_BUTTON_DISABLED;
+                        }
+                    }
+                    initShortcutButtons(view);
+                    filterButtons(SURFACE_BUTTON);
+                    relativeLayout.addView(view);
+                }
+            }
+            relativeLayout.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            relativeLayout.layout(CONST_ZERO, CONST_ZERO, CONST_ZERO, CONST_ZERO);
+            relativeLayout.draw(canvas);
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Not RVC or touch control not set" + mIsRoleChanged);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to init shortcut buttons.
+     * @param view : View of buttons.
+     */
+    private void initShortcutButtons(View view) {
+        TraceLog.entryLog();
+        mCargoButtonView = view.findViewById(R.id.cargoButtonView);
+        mBackupButtonView = view.findViewById(R.id.backupButtonView);
+        mAuxOneButtonView = view.findViewById(R.id.auxOneButtonView);
+        mAuxTwoButtonView = view.findViewById(R.id.auxTwoButtonView);
+        mAuxButtonView = view.findViewById(R.id.auxButtonView);
+        mAuxButtonCvAdasView = view.findViewById(R.id.auxButtonCvAdasView);
+        mZoomButtonView = view.findViewById(R.id.ZoomButtonView);
+        showButtonSelection();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to filter shortcut buttons.
+     * @param mButton : Button.
+     */
+    private void filterButtons(int mButton) {
+        TraceLog.entryLog();
+        if (mShowCameras != null) {
+            TraceLog.log(Log.INFO, TAG, "Inside filterButtons for touch" + mButton);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_FILTER_BUTTON, mButton);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_FILTER_SCREEN_BUTTON, Arrays.toString(mShowCameras));
+            int mCargoCameraVisibility = mShowCameras[INDEX_CARGO_BUTTON];
+            if (mCargoCameraVisibility == CAMERA_BUTTON_ENABLED && !mIsAuxCamStarted) {
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_FILTER_BUTTON_CARGO_ENABLED);
+                if (mButton == SURFACE_BUTTON) {
+                    mCargoButtonView.setVisibility(View.VISIBLE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mCargoButton.setVisibility(View.VISIBLE);
+                }
+            } else {
+                if (mButton == SURFACE_BUTTON) {
+                    mCargoButtonView.setVisibility(View.GONE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mCargoButton.setVisibility(View.GONE);
+                }
+            }
+            int mAuxCameraVisibility = mShowCameras[INDEX_AUX_BUTTON];
+            if (mAuxCameraVisibility == CAMERA_BUTTON_ENABLED && !mIsAuxCamStarted && !mIsAuxCamStartedViaMoreCams) {
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_FILTER_BUTTON_AUX_ENABLED);
+                if (mCameraType == CVADAS) {
+                    if (mButton == SURFACE_BUTTON) {
+                        mAuxButtonView.setVisibility(View.GONE);
+                        mAuxButtonCvAdasView.setVisibility(View.VISIBLE);
+                    }
+                    if (mButton == TOUCH_BUTTON) {
+                        mAuxButton.setVisibility(View.GONE);
+                        mAuxButtonCvAdas.setVisibility(View.VISIBLE);
+                    }
+                } else {
+                    if (mButton == SURFACE_BUTTON) {
+                        mAuxButtonCvAdasView.setVisibility(View.GONE);
+                        mAuxButtonView.setVisibility(View.VISIBLE);
+                    }
+                    if (mButton == TOUCH_BUTTON) {
+                        mAuxButtonCvAdas.setVisibility(View.GONE);
+                        mAuxButton.setVisibility(View.VISIBLE);
+                    }
+                }
+            } else {
+                if (mButton == SURFACE_BUTTON) {
+                    mAuxButtonView.setVisibility(View.GONE);
+                    mAuxButtonCvAdasView.setVisibility(View.GONE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mAuxButton.setVisibility(View.GONE);
+                    mAuxButtonCvAdas.setVisibility(View.GONE);
+                }
+            }
+            int mBackupCameraVisibility = mShowCameras[INDEX_BACKUP_BUTTON];
+            if (mBackupCameraVisibility == CAMERA_BUTTON_ENABLED && !mIsAuxCamStarted) {
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_FILTER_BUTTON_BACKUP_ENABLED);
+                if (mButton == SURFACE_BUTTON) {
+                    mBackupButtonView.setVisibility(View.VISIBLE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mBackupButton.setVisibility(View.VISIBLE);
+                }
+            } else {
+                if (mButton == SURFACE_BUTTON) {
+                    mBackupButtonView.setVisibility(View.GONE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mBackupButton.setVisibility(View.GONE);
+                }
+            }
+            int mZoomButtonVisibility = mShowCameras[INDEX_ZOOM_BUTTON];
+            if (mZoomButtonVisibility == CAMERA_BUTTON_ENABLED && !mIsAuxCamStarted && !mIsCargoCamStarted) {
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_FILTER_BUTTON_ZOOM_ENABLED);
+                if (mButton == SURFACE_BUTTON) {
+                    mZoomButtonView.setVisibility(View.VISIBLE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mZoomButton.setVisibility(View.VISIBLE);
+                }
+            } else {
+                if (mButton == SURFACE_BUTTON) {
+                    mZoomButtonView.setVisibility(View.GONE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mZoomButton.setVisibility(View.GONE);
+                }
+            }
+            filterAuxCameraButtons(mButton);
+        } else {
+            TraceLog.log(Log.INFO, TAG, "mShowCameras is null");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check if Aux Started From MoreCams
+     * @return boolean : aux camera start status
+     */
+    public boolean isAuxStartedFromMoreCams() {
+        return mIsAuxCamStartedViaMoreCams;
+    }
+
+    /**
+     * @brief Method to highlight selectedButton
+     */
+    public void showButtonSelection() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_SHOW_BUTTON_SELECTION);
+        if (mShowCameras[INDEX_AUX1_BUTTON] == CAMERA_BUTTON_ENABLED
+                && mShowCameras[INDEX_AUX2_BUTTON] == CAMERA_BUTTON_ENABLED) {
+            if (mAuxType == mStartAux1) {
+                mAuxOneButtonView.setBackground(getContext().getResources()
+                        .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_selected));
+                mAuxTwoButtonView.setBackground(getContext().getResources()
+                        .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_active));
+            } else if (mAuxType == mStartAux2) {
+                mAuxTwoButtonView.setBackground(getContext().getResources()
+                        .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_selected));
+                mAuxOneButtonView.setBackground(getContext().getResources()
+                        .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_active));
+            } else {
+                mAuxTwoButtonView.setBackground(getContext().getResources()
+                        .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_active));
+                mAuxOneButtonView.setBackground(getContext().getResources()
+                        .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_active));
+            }
+        } else if (mShowCameras[INDEX_AUX1_BUTTON] == CAMERA_BUTTON_ENABLED) {
+            mAuxOneButtonView.setBackground(getContext().getResources()
+                    .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_selected));
+            mAuxTwoButtonView.setBackground(getContext().getResources()
+                    .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_active));
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Highlight selected button : selected button not handled");
+        }
+        showSelectionForRvcCargo();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to highlight for Rvc and cargo camera shortcut icons.
+     */
+    private void showSelectionForRvcCargo() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_SHOW_SELECTION_FOR_RVC_CARGO, mStartedCamera);
+        if (mStartedCamera == MAIN_CAMERA && !isSvcOrFfcOrTrscCvpm()) {
+            mBackupButtonView.setBackground(getContext().getResources()
+                    .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_selected));
+            mCargoButtonView.setBackground(getContext().getResources()
+                    .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_active));
+        } else if (mStartedCamera == CARGO_CAMERA) {
+            mCargoButtonView.setBackground(getContext().getResources()
+                    .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_selected));
+            mBackupButtonView.setBackground(getContext().getResources()
+                    .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_active));
+        } else {
+            mBackupButtonView.setBackground(getContext().getResources()
+                    .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_active));
+            mCargoButtonView.setBackground(getContext().getResources()
+                    .getDrawable(hmi.common.resources.R.drawable.camera_app_bt_bg_active));
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to filter aux camera screen buttons.
+     * @param mButton : Button.
+     */
+    private void filterAuxCameraButtons(int mButton) {
+        TraceLog.entryLog();
+        if (mShowCameras != null) {
+            int mAuxOneVisibility = mShowCameras[INDEX_AUX1_BUTTON];
+            if (mAuxOneVisibility == CAMERA_BUTTON_ENABLED && (mIsAuxCamStarted || mIsAuxCamStartedViaMoreCams)) {
+                TraceLog.log(Log.INFO, TAG, "Aux1 button displayed");
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_FILTER_AUX_SCREEN_AUX1_BUTTON, mButton);
+                if (mButton == SURFACE_BUTTON) {
+                    mAuxOneButtonView.setVisibility(View.VISIBLE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mAuxOneButton.setVisibility(View.VISIBLE);
+                }
+            } else {
+                if (mButton == SURFACE_BUTTON) {
+                    mAuxOneButtonView.setVisibility(View.GONE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mAuxOneButton.setVisibility(View.GONE);
+                }
+            }
+            int mAuxTwoVisibility = mShowCameras[INDEX_AUX2_BUTTON];
+            if (mAuxTwoVisibility == CAMERA_BUTTON_ENABLED && (mIsAuxCamStarted || mIsAuxCamStartedViaMoreCams)) {
+                TraceLog.log(Log.INFO, TAG, "Aux2 button displayed");
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_FILTER_AUX_SCREEN_AUX2_BUTTON, mButton);
+                if (mButton == SURFACE_BUTTON) {
+                    mAuxTwoButtonView.setVisibility(View.VISIBLE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mAuxTwoButton.setVisibility(View.VISIBLE);
+                }
+            } else {
+                if (mButton == SURFACE_BUTTON) {
+                    mAuxTwoButtonView.setVisibility(View.GONE);
+                }
+                if (mButton == TOUCH_BUTTON) {
+                    mAuxTwoButton.setVisibility(View.GONE);
+                }
+            }
+        } else {
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_FILTER_AUX_CAM_BUTTONS_NULL);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to add text to canvas.
+     * @param canvas : canvas of surface.
+     * @param text : text to be displayed in TextView
+     */
+    public void addTextInCanvas(Canvas canvas, String text) {
+        TraceLog.entryLog();
+        RelativeLayout relativeLayout = new RelativeLayout(getContext());
+        relativeLayout.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (getContext() != null) {
+            LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            if (inflater != null) {
+                View view = null;
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_MSTARTED_CAMERA, mStartedCamera);
+                if (mStartedCamera == MAIN_CAMERA && isSvcOrTrscCvpm()) {
+                    if ((mCameraLaunchMode == SURROUND_VIEW_CAMERA
+                            || mCameraLaunchMode == NO_CAMERAS_AVAILABLE
+                            || isSvcManualButtons(mCameraLaunchMode) || mCameraLaunchMode == FORWARD_FACING_CAMERA)) {
+                        view = inflater.inflate(R.layout.layout_canvas_text_svc, null);
+                    } else {
+                        if (mVehicleModel == PROMASTER || mPnetVehicleModel == RU) {
+                            view = inflater.inflate(R.layout.layout_canvas_text, null);
+                        } else {
+                            view = inflater.inflate(R.layout.layout_canvas_text_svc_inner_views, null);
+                        }
+                    }
+                } else {
+                    if (ScreenResolution.getInstance(getContext()).getScreenSize()
+                            == CommonControlConstants.ScreenSize.TEN_POINT_TWO_FIVE_INCH && mVehicleModel == BEV) {
+                        view = inflater.inflate(R.layout.layout_canvas_text_1152_width, null);
+                    } else {
+                        //CACAQ-24801 New layout_canvas_text_cvadas for CVADAS
+                        if (mCameraType == CVADAS) {
+                            view = inflater.inflate(R.layout.layout_canvas_text_cvadas, null);
+                        } else {
+                            view = inflater.inflate(R.layout.layout_canvas_text, null);
+                        }
+                    }
+                }
+                ConstraintLayout constraintLayoutShadow = view.findViewById(R.id.constraint_layout_shadow);
+                TextView textView = view.findViewById(R.id.text_canvas);
+                if (text.equals(getContext().getResources()
+                        .getString(hmi.common.resources.R.string.camera_textview_unavailable))) {
+                    constraintLayoutShadow.setBackgroundColor(getResources()
+                            .getColor(hmi.common.resources.R.color.transparent));
+                    if (mVehicleModel == PROMASTER || mVehicleModel == RU) {
+                        if (mCameraType == REAR_VIEW_CAMERA_DIGITAL) {
+                            LinearLayout canvasTextBg = view.findViewById(R.id.text_canvas_bg);
+                            if (canvasTextBg != null) {
+                                canvasTextBg.setBackground(CameraUtils.getResourceImage(getContext(),
+                                        hmi.common.resources.R.drawable.camera_title_bg));
+                            }
+                        }
+                    } else {
+                        if (mIsVehicleModelSupported) {
+                            constraintLayoutShadow.setBackground(CameraUtils
+                                    .getResourceImage(getContext(), hmi.common.resources.R.drawable.camera_title_bg));
+                        }
+                    }
+                } else {
+                    if (!(mStartedCamera == MAIN_CAMERA && ((mCameraType == SURROUND_VIEW_CAMERA
+                            || mCameraType == TRSC_CVPM) && (mCameraLaunchMode == SURROUND_VIEW_CAMERA
+                            || mCameraLaunchMode == NO_CAMERAS_AVAILABLE
+                            || isSvcManualButtons(mCameraLaunchMode) || mCameraLaunchMode == FORWARD_FACING_CAMERA)))) {
+                        if (ScreenResolution.getInstance(getContext()).getScreenSize()
+                                == CommonControlConstants.ScreenSize.EIGHT_POINT_FOUR
+                                || ScreenResolution.getInstance(getContext()).getScreenSize()
+                                == CommonControlConstants.ScreenSize.TEN_POINT_ONE) {
+                            constraintLayoutShadow.setBackground(CameraUtils
+                                    .getResourceImage(getContext(), hmi.common.resources.R.drawable.camera_title_bg));
+                        } else if (mVehicleModel == TIPO) {
+                            constraintLayoutShadow.setBackground(CameraUtils
+                                    .getResourceImage(getContext(), hmi.common.resources.R.drawable.camera_title_bg));
+                        } else if (mVehicleModel == PROMASTER || mPnetVehicleModel == RU) {
+                            constraintLayoutShadow.setBackground(CameraUtils
+                                    .getResourceImage(getContext(), hmi.common.resources.R.drawable.bg_camera_shadow));
+                            LinearLayout canvasTextBg = view.findViewById(R.id.text_canvas_bg);
+                            if (canvasTextBg != null) {
+                                canvasTextBg.setBackground(CameraUtils.getResourceImage(getContext(),
+                                        hmi.common.resources.R.drawable.camera_title_bg));
+                            }
+                        } else {
+                            constraintLayoutShadow.setBackground(CameraUtils
+                                    .getResourceImage(getContext(), hmi.common.resources.R.drawable.bg_camera_shadow));
+                        }
+                    } else {
+                        if (mIsVehicleModelSupported) {
+                            if (ScreenResolution.getInstance(getContext()).getScreenSize()
+                                    == CommonControlConstants.ScreenSize.EIGHT_POINT_FOUR) {
+                                constraintLayoutShadow.setBackground(CameraUtils
+                                        .getResourceImage(getContext(), hmi.common.resources
+                                                .R.drawable.camera_title_bg));
+                            } else {
+                                constraintLayoutShadow.setBackground(CameraUtils
+                                        .getResourceImage(getContext(), hmi.common.resources.R
+                                                .drawable.bg_camera_shadow));
+                            }
+                        }
+                    }
+                }
+                textView.setText(text);
+                relativeLayout.addView(view);
+            }
+            relativeLayout.measure(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            relativeLayout.layout(CONST_ZERO, CONST_ZERO, CONST_ZERO, CONST_ZERO);
+            relativeLayout.draw(canvas);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_TEXT_IN_CANVAS);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check if the launched camera is top+rear,top+front, front crosspath, rearcrossspath
+     * @param mCameraLaunchMode : camera launch mode
+     * @return booolean : status if it is svc associated views
+     */
+    private boolean isSvcManualButtons(int mCameraLaunchMode) {
+        boolean status = false;
+        if (mCameraLaunchMode == TOP_FRONT_CAMERA || mCameraLaunchMode == TOP_REAR_CAMERA
+                || mCameraLaunchMode == FRONT_CROSS_PATH_CAMERA
+                || mCameraLaunchMode == REAR_CROSS_PATH_CAMERA) {
+            status = true;
+        }
+        return status;
+    }
+
+    /**
+     * @brief Method to show camera unavailable screen for Tipo and ToroMCA.
+     * @param canvas : canvas of surface.
+     */
+    public void drawCameraUnavailableScreen(Canvas canvas) {
+        TraceLog.entryLog();
+        mIsBlueScreenDrawn = true;
+        if ((ScreenResolution.getInstance(getContext()).getScreenSize()
+                == CommonControlConstants.ScreenSize.TEN_POINT_TWO_FIVE_INCH)
+                || (ScreenResolution.getInstance(getContext()).getScreenSize()
+                == CommonControlConstants.ScreenSize.TEN_POINT_ONE_P && mVehicleModel == TORO)) {
+            RelativeLayout relativeLayout = new RelativeLayout(getContext());
+            relativeLayout.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT));
+            if (getContext() != null) {
+                LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(
+                        Context.LAYOUT_INFLATER_SERVICE);
+                if (inflater != null) {
+                    View view = null;
+                    if (ScreenResolution.getInstance(getContext()).getScreenSize()
+                            == CommonControlConstants.ScreenSize.TEN_POINT_TWO_FIVE_INCH && mVehicleModel == BEV) {
+                        view = inflater.inflate(R.layout.layout_camera_system_unavailable_1152_width, null);
+                    } else {
+                        view = inflater.inflate(R.layout.layout_camera_system_unavailable, null);
+                    }
+                    relativeLayout.addView(view);
+                }
+            }
+            relativeLayout.measure(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            relativeLayout.layout(CONST_ZERO, CONST_ZERO, CONST_ZERO, CONST_ZERO);
+            relativeLayout.draw(canvas);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_DRAW_CAMERA_UNAVAILABLE);
+        } else {
+            canvas.drawColor(getContext().getResources()
+                    .getColor(hmi.common.resources.R.color.color_master_background_camera_disconnect));
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to add park sense to canvas.
+     * @param canvas : Canvas
+     * @param isParkAssistActive : to show park sense activation status
+     */
+    public void addParkSenseViewInCanvas(Canvas canvas, boolean isParkAssistActive) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "isParkAssistActive :" + isParkAssistActive);
+        RelativeLayout relativeLayout = new RelativeLayout(getContext());
+        relativeLayout.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (getContext() != null) {
+            LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            if (inflater != null) {
+                View parkView = inflater.inflate(R.layout.park_sense_view, null);
+                initArcs(parkView);
+                filterArc();
+                if (isParkAssistActive) {
+                    TraceLog.log(Log.INFO, TAG, "addParkSenseViewInCanvas : View added");
+                    relativeLayout.addView(parkView);
+                } else {
+                    TraceLog.log(Log.INFO, TAG, "addParkSenseViewInCanvas : View not added");
+                }
+            }
+            relativeLayout.measure(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            relativeLayout.layout(CONST_ZERO, CONST_ZERO, CONST_ZERO, CONST_ZERO);
+            relativeLayout.draw(canvas);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_PARK_VIEW_IN_CANVAS);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to initialize the arcs
+     * @param parkview : View of arcs
+     */
+    private void initArcs(View parkview) {
+        TraceLog.entryLog();
+        mArcRedLeft = parkview.findViewById(R.id.left_red);
+        mArcRedBottom = parkview.findViewById(R.id.centre_red);
+        mArcRedRight = parkview.findViewById(R.id.right_red);
+        mArcYellowLeft = parkview.findViewById(R.id.yellow_left);
+        mArcYellowBottom = parkview.findViewById(R.id.yellow_centre);
+        mArcYellowRight = parkview.findViewById(R.id.yellow_right);
+        mArcYellowBottomLevelTwo = parkview.findViewById(R.id.yellow_centre_Level_two);
+        mArcYellowBottomLevelThree = parkview.findViewById(R.id.yellow_centre_level_three);
+        mArcYellowBottomLevelFour = parkview.findViewById(R.id.yellow_centre_level_four);
+        mArcYellowBottomLevelFive = parkview.findViewById(R.id.yellow_centre_level_five);
+        mRearCentreSensorFaulted = parkview.findViewById(R.id.rear_sensor_faulted_warning);
+        mRearLeftSensor = parkview.findViewById(R.id.rear_left_sensor_faulted_warning);
+        mRearRightSensor = parkview.findViewById(R.id.rear_right_sensor_faulted_warning);
+        mParkAssistOffWarning = parkview.findViewById(R.id.park_assist_off_warning);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to add more cams to canvas.
+     * @param canvas : Canvas
+     */
+    public void addMoreCamsRecyclerViewToCanvas(Canvas canvas) {
+        TraceLog.entryLog();
+        synchronized (mIsMoreCamsPopupUpdating) {
+            mMoreCamsRelativeLayout.removeAllViews();
+            TraceLog.log(Log.INFO, TAG, "addMoreCamsRecyclerViewToCanvas");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_ADD_MORE_CAMS_RECYCLER_TO_CANVAS);
+
+            if (getContext() != null) {
+                mMoreCamsTouchAdapter = new MoreCamPopupRecyclerViewAdapter(getContext(), mMoreCamButtonList);
+                mSurfaceRecyclerView.setAdapter(mMoreCamsTouchAdapter);
+                mMoreCamsRecyclerview.setAdapter(mMoreCamsTouchAdapter);
+                mMoreCamsTouchAdapter.setClickListener(this);
+                mSurfaceRecyclerView.scrollToPosition(CONST_ZERO);
+                mMoreCamsScrollbarThumbForDisplay.setY((float) CONST_ZERO);
+                mMoreCamsTitleTextView.setText(mCameraTypeTitleString);
+
+                updateVisibilityOfMoreCamsPopupVaryingComponents();
+                updateVisibilityOfMoreCamsPopupFixedComponents();
+                updateFavoriteTextVisibility(mLatestMoreCamsCategory);
+                updateBackGroundColorForSelectedCategoryInMoreCamsPopup();
+                updateVisibilityOfMoreCamsScrollView();
+
+                mMoreCamsRelativeLayout.addView(mMoreCamPopupView);
+                mMoreCamsRelativeLayout.measure(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                mMoreCamsRelativeLayout.layout(CONST_ZERO, CONST_ZERO, CONST_ZERO, CONST_ZERO);
+                mMoreCamsRelativeLayout.draw(canvas);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ADD_MORE_CAM_VIEW_IN_CANVAS);
+            } else {
+                TraceLog.log(Log.WARN, TAG, "addMoreCamsRecyclerViewToCanvas context is null");
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to initialize more-cams popup touch controls
+     */
+    private void initMoreCamsPopupTouchComponents() {
+        TraceLog.entryLog();
+        //init more-cams popup touch controls
+        initializeWindowManagerView();
+        mFavouriteButton = mWindowmanagerview.findViewById(R.id.button_favourites);
+        mVehicleButton = mWindowmanagerview.findViewById(R.id.button_vehicle);
+        mTrailerButton = mWindowmanagerview.findViewById(R.id.button_trailer);
+        mAuxButtonMorecams = mWindowmanagerview.findViewById(R.id.button_aux_morecams);
+        mMorecamsPopup = mWindowmanagerview.findViewById(R.id.morecamslayoutHolder);
+        mMoreCamsCloseButton = mWindowmanagerview.findViewById(R.id.more_cams_close);
+        mMoreCamsRecyclerview = mWindowmanagerview.findViewById(R.id.morecams_recyclerview);
+        mMoreCamsUpButton = mWindowmanagerview.findViewById(R.id.more_cams_up_btn);
+        mMoreCamsDownButton = mWindowmanagerview.findViewById(R.id.more_cams_down_btn);
+        mMoreCamsUpButton.setOnClickListener(this);
+        mMoreCamsDownButton.setOnClickListener(this);
+        mMoreCamsScrollbarView = mWindowmanagerview.findViewById(R.id.popup_scrollbar_view);
+        mMoreCamsScrollbarThumb = mWindowmanagerview.findViewById(R.id.more_cams_scrollbar_thumb);
+
+        mMoreCamsRecyclerview.setLayoutManager(new GridLayoutManager(getContext(), mNumberOfColumns));
+        mMoreCamsRecyclerview.addItemDecoration(new EqualSpacingItemDecoration(MORE_CAMS_POPUP_ICONS_SPACING));
+        mMoreCamsRecyclerview.setOnScrollChangeListener(this);
+        mMoreCamsRecyclerview.setOnFocusChangeListener(this);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to initialize more-cams popup display controls
+     */
+    private void initMoreCamsPopupDisplayComponents() {
+        TraceLog.entryLog();
+        //init more-cams popup display components
+        if (mMoreCamsRelativeLayout == null) {
+            mMoreCamsRelativeLayout = new RelativeLayout(getContext());
+        }
+        mMoreCamsRelativeLayout.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (getContext() != null) {
+            LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            if (inflater != null) {
+                mMoreCamPopupView = inflater.inflate(R.layout.layout_windowmanager, null);
+                mMoreCamsFavoriteButtonForDisplay = mMoreCamPopupView.findViewById(R.id.button_favourites);
+                mMoreCamsVehicleButtonForDisplay = mMoreCamPopupView.findViewById(R.id.button_vehicle);
+                mMoreCamsTrailerButtonForDisplay = mMoreCamPopupView.findViewById(R.id.button_trailer);
+                mMoreCamsAuxButtonForDisplay = mMoreCamPopupView.findViewById(R.id.button_aux_morecams);
+                mMoreCamsScrollbarViewForDisplay = mMoreCamPopupView.findViewById(R.id.popup_scrollbar_view);
+                mMoreCamsUpButtonForDisplay = mMoreCamPopupView.findViewById(R.id.more_cams_up_btn);
+                mMoreCamsDownButtonForDisplay = mMoreCamPopupView.findViewById(R.id.more_cams_down_btn);
+                mMoreCamsScrollbarThumbForDisplay = mMoreCamPopupView.findViewById(R.id.more_cams_scrollbar_thumb);
+                mNoFavouritesText = mMoreCamPopupView.findViewById(R.id.favourites_empty_text);
+                mMoreCamsTitleTextView = mMoreCamPopupView.findViewById(R.id.cameratype_title);
+                mMoreCamsTitleTextView.setText(mCameraTypeTitleString);
+                mSurfaceRecyclerView = mMoreCamPopupView.findViewById(R.id.morecams_recyclerview);
+                mSurfaceRecyclerView.addItemDecoration(new EqualSpacingItemDecoration(MORE_CAMS_POPUP_ICONS_SPACING));
+                mSurfaceRecyclerView.setLayoutManager(new GridLayoutManager(getContext(), mNumberOfColumns));
+                mMoreCamsLayoutManager = (GridLayoutManager) mMoreCamsRecyclerview.getLayoutManager();
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to initialize more-cams popup components
+     */
+    private void initMoreCamsPopupComponents() {
+        TraceLog.entryLog();
+        setMoreCamsButtonVisibilityWhenMoreCamsPopupIsNotAvailable();
+        if (mMoreCamsTouchAdapter != null) {
+            mMoreCamsTouchAdapter = null;
+        }
+
+        if (getContext() != null) {
+            mMoreCamsTouchAdapter = new MoreCamPopupRecyclerViewAdapter(getContext(), mMoreCamButtonList);
+            mMoreCamsTouchAdapter.setClickListener(this);
+            mSurfaceRecyclerView.setAdapter(mMoreCamsTouchAdapter);
+            mMoreCamsRecyclerview.setAdapter(mMoreCamsTouchAdapter);
+            mMoreCamsRecyclerview.requestFocus();
+        } else {
+            TraceLog.log(Log.WARN, TAG, "initMoreCamsPopupComponents context is null");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to update more-cams popup adapters
+     */
+    private void updateMoreCamsPopupAdapters() {
+        TraceLog.entryLog();
+        if (mMoreCamsTouchAdapter != null) {
+            mMoreCamsTouchAdapter = null;
+            if (getContext() != null) {
+                mMoreCamsTouchAdapter = new MoreCamPopupRecyclerViewAdapter(getContext(), mMoreCamButtonList);
+                mMoreCamsRecyclerview.setAdapter(mMoreCamsTouchAdapter);
+                mSurfaceRecyclerView.setAdapter(mMoreCamsTouchAdapter);
+                mMoreCamsTouchAdapter.setClickListener(this);
+                if (mMoreCamButtonList != null) {
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAM_BUTTON_LIST,
+                            "List in updateMoreCamsPopupAdapters: " + mMoreCamButtonList);
+                }
+            } else {
+                TraceLog.log(Log.WARN, TAG, "updateMoreCamsPopupAdapters context is null");
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "MoreCamsTouchAdapter is null ");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to update visibility of components that changes according to PROXI conditions
+     */
+    private void updateVisibilityOfMoreCamsPopupVaryingComponents() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "checkMoreCamsPopupCategoryAvailability");
+        if (mIsTrgAvailable || mIsTrailerSvcAvailable) {
+            if (mTrailerButton != null) {
+                mTrailerButton.setVisibility(View.VISIBLE);
+            }
+            if (mMoreCamsTrailerButtonForDisplay != null) {
+                mMoreCamsTrailerButtonForDisplay.setVisibility(View.VISIBLE);
+            }
+        } else {
+            if (mTrailerButton != null) {
+                mTrailerButton.setVisibility(View.GONE);
+            }
+            if (mMoreCamsTrailerButtonForDisplay != null) {
+                mMoreCamsTrailerButtonForDisplay.setVisibility(View.GONE);
+            }
+        }
+        if ((mAuxAvailability.get(AUX_CAMERA_1) != null && mAuxAvailability.get(AUX_CAMERA_1))
+                || (mAuxAvailability.get(AUX_CAMERA_2) != null && mAuxAvailability.get(AUX_CAMERA_2))) {
+            if (mAuxButtonMorecams != null) {
+                mAuxButtonMorecams.setVisibility(View.VISIBLE);
+            }
+            if (mMoreCamsAuxButtonForDisplay != null) {
+                mMoreCamsAuxButtonForDisplay.setVisibility(View.VISIBLE);
+            }
+        }  else {
+            if (mAuxButtonMorecams != null) {
+                mAuxButtonMorecams.setVisibility(View.GONE);
+            }
+            if (mMoreCamsAuxButtonForDisplay != null) {
+                mMoreCamsAuxButtonForDisplay.setVisibility(View.GONE);
+            }
+        }
+        if (mIsBackupCamAvailable || mIsSurroundViewCamAvailable || mIsCargoCamAvailable
+                || isMirrorViewAvailable() || mIsFfcCamAvailable) {
+            if (mVehicleButton != null) {
+                mVehicleButton.setVisibility(View.VISIBLE);
+                // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                // from More cams popup if CameraType is TRSC status is active
+                if (mGrayOutVehicleTabWhenTrscStatusActive) {
+                    mVehicleButton.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg_disabled));
+                    mVehicleButton.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_disabled_fg_text_color_1));
+                    mVehicleButton.setSoundEffectsEnabled(false);
+                } else {
+                    mVehicleButton.setSoundEffectsEnabled(true);
+                }
+            }
+            if (mMoreCamsVehicleButtonForDisplay != null) {
+                mMoreCamsVehicleButtonForDisplay.setVisibility(View.VISIBLE);
+                // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                // from More cams popup if CameraType is TRSC status is active
+                if (mGrayOutVehicleTabWhenTrscStatusActive) {
+                    mMoreCamsVehicleButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg_disabled));
+                    mMoreCamsVehicleButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_disabled_fg_text_color_1));
+                    mMoreCamsVehicleButtonForDisplay.setSoundEffectsEnabled(false);
+                } else {
+                    mMoreCamsVehicleButtonForDisplay.setSoundEffectsEnabled(true);
+                }
+            }
+        } else {
+            if (mVehicleButton != null) {
+                mVehicleButton.setVisibility(View.GONE);
+            }
+            if (mMoreCamsVehicleButtonForDisplay != null) {
+                mMoreCamsVehicleButtonForDisplay.setVisibility(View.GONE);
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to update visibility of fixed items in more cams popup.
+     */
+    private void updateVisibilityOfMoreCamsPopupFixedComponents() {
+        TraceLog.entryLog();
+        if (mFavouriteButton != null) {
+            mFavouriteButton.setVisibility(View.VISIBLE);
+        }
+        if (mMoreCamsFavoriteButtonForDisplay != null) {
+            mMoreCamsFavoriteButtonForDisplay.setVisibility(View.VISIBLE);
+        }
+        if (mMoreCamsCloseButton != null) {
+            mMoreCamsCloseButton.setVisibility(View.VISIBLE);
+        }
+        if (mMorecamsPopup != null) {
+            mMorecamsPopup.setVisibility(View.VISIBLE);
+        }
+        if (mMoreCamsCloseButton != null) {
+            mMoreCamsCloseButton.setVisibility(View.VISIBLE);
+        }
+        if (mMoreCamsTitleTextView != null) {
+            mMoreCamsTitleTextView.setVisibility(View.VISIBLE);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to set favorite text visibility
+     * @param cameraListType : camera list type
+     */
+    private void updateFavoriteTextVisibility(int cameraListType) {
+        if (cameraListType == FAVOURITE_CAMERA_LIST) {
+            TraceLog.entryLog();
+            if (mFavoriteCameraList != null && mFavoriteCameraList.length > CONST_ZERO) {
+                mNoFavouritesText.setVisibility(View.GONE);
+            } else {
+                mNoFavouritesText.setVisibility(View.VISIBLE);
+                mNoFavouritesText.setText(CameraUtils.getStringResource(getContext(),
+                        hmi.common.resources.R.string.camera_no_favourites_warning));
+                TraceLog.log(Log.INFO, TAG, "updateFavoriteTextVisibility updated favorite text");
+            }
+        } else {
+            mNoFavouritesText.setVisibility(View.GONE);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to set background for selected category in more-cams popup
+     */
+    private void updateBackGroundColorForSelectedCategoryInMoreCamsPopup() {
+        TraceLog.entryLog();
+        switch (mLatestMoreCamsCategory) {
+            case FAVOURITE_CAMERA_LIST:
+                if (mMoreCamsFavoriteButtonForDisplay != null) {
+                    mMoreCamsFavoriteButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_start_bt_bg_selected));
+                    mMoreCamsFavoriteButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_start_bt_selected_fg_text_color_1));
+                }
+                if (mMoreCamsTrailerButtonForDisplay != null) {
+                    mMoreCamsTrailerButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg));
+                    mMoreCamsTrailerButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_fg_text_color_1));
+                }
+                if (mMoreCamsVehicleButtonForDisplay != null && !mGrayOutVehicleTabWhenTrscStatusActive) {
+                    mMoreCamsVehicleButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg));
+                    mMoreCamsVehicleButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_fg_text_color_1));
+                }
+                if (mMoreCamsAuxButtonForDisplay != null) {
+                    mMoreCamsAuxButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_end_bt_bg));
+                    mMoreCamsAuxButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_end_bt_fg_text_color_1));
+                }
+                break;
+            case VEHICLE_CAMERA_LIST:
+                if (mMoreCamsFavoriteButtonForDisplay != null) {
+                    mMoreCamsFavoriteButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_start_bt_bg));
+                    mMoreCamsFavoriteButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_start_bt_fg_text_color_1));
+                }
+                if (mMoreCamsTrailerButtonForDisplay != null) {
+                    mMoreCamsTrailerButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg));
+                    mMoreCamsTrailerButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_fg_text_color_1));
+                }
+                if (mMoreCamsVehicleButtonForDisplay != null && !mGrayOutVehicleTabWhenTrscStatusActive) {
+                    mMoreCamsVehicleButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg_selected));
+                    mMoreCamsVehicleButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_selected_fg_text_color_1));
+                }
+                if (mMoreCamsAuxButtonForDisplay != null) {
+                    mMoreCamsAuxButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_end_bt_bg));
+                    mMoreCamsAuxButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_end_bt_fg_text_color_1));
+                }
+                break;
+            case TRAILER_CAMERA_LIST:
+                if (mMoreCamsFavoriteButtonForDisplay != null) {
+                    mMoreCamsFavoriteButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_start_bt_bg));
+                    mMoreCamsFavoriteButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_start_bt_fg_text_color_1));
+                }
+                if (mMoreCamsTrailerButtonForDisplay != null) {
+                    mMoreCamsTrailerButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg_selected));
+                    mMoreCamsTrailerButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_selected_fg_text_color_1));
+                }
+                if (mMoreCamsVehicleButtonForDisplay != null && !mGrayOutVehicleTabWhenTrscStatusActive) {
+                    mMoreCamsVehicleButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg));
+                    mMoreCamsVehicleButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_fg_text_color_1));
+                }
+                if (mMoreCamsAuxButtonForDisplay != null) {
+                    mMoreCamsAuxButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_end_bt_bg));
+                    mMoreCamsAuxButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_end_bt_fg_text_color_1));
+                }
+                break;
+            case AUX_CAMERA_LIST:
+                if (mMoreCamsFavoriteButtonForDisplay != null) {
+                    mMoreCamsFavoriteButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_start_bt_bg));
+                    mMoreCamsFavoriteButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_start_bt_fg_text_color_1));
+                }
+                if (mMoreCamsTrailerButtonForDisplay != null) {
+                    mMoreCamsTrailerButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg));
+                    mMoreCamsTrailerButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_fg_text_color_1));
+                }
+                if (mMoreCamsVehicleButtonForDisplay != null && !mGrayOutVehicleTabWhenTrscStatusActive) {
+                    mMoreCamsVehicleButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_bt_bg));
+                    mMoreCamsVehicleButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_bt_fg_text_color_1));
+                }
+                if (mMoreCamsAuxButtonForDisplay != null) {
+                    mMoreCamsAuxButtonForDisplay.setBackground(CameraUtils.getResourceImage(getContext(),
+                            hmi.common.resources.R.drawable.app_grp_vtl_arr_end_bt_bg_selected));
+                    mMoreCamsAuxButtonForDisplay.setTextColor(CameraUtils.getResourceColor(getContext(),
+                            hmi.common.resources.R.color.color_app_grp_vtl_arr_end_bt_selected_fg_text_color_1));
+                }
+                break;
+            default:
+                TraceLog.log(Log.INFO, TAG, "Category selection highlight not handled");
+                break;
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to filter the arc data according to data received
+     */
+    private void filterArc() {
+        TraceLog.entryLog();
+        if (!isPamParkSenseStsActive()) {
+            if (mPamSystemSts == PAM_SYSTEM_STS_OFF) {
+                //mParkAssistOffWarning.setVisibility(View.VISIBLE);
+                TraceLog.log(Log.INFO, TAG, "filterArc : Graphics not implemented");
+            }
+
+            if ((mRearSensorSts == PAM_REAR_SENSOR_STS_NOT_ACTIVE_BLOCKED)
+                    || (mRearSensorSts == PAM_REAR_SENSOR_STS_NOT_ACTIVE_FAILURE)) {
+                TraceLog.log(Log.INFO, TAG, "filterArc : Graphics not implemented");
+                //mRearRightSensor.setVisibility(View.VISIBLE);
+                //mRearLeftSensor.setVisibility(View.VISIBLE);
+                //mRearCentreSensorFaulted.setVisibility(View.VISIBLE);
+            }
+        } else {
+            if (mAlertlhr == ARC_ONE) {
+                mArcRedLeft.setVisibility(View.VISIBLE);
+            }
+            if (mAlertlhr == ARC_TWO) {
+                mArcYellowLeft.setVisibility(View.VISIBLE);
+            }
+            if (mAlertrhr == ARC_ONE) {
+                mArcRedRight.setVisibility(View.VISIBLE);
+            }
+            if (mAlertrhr == ARC_TWO) {
+                mArcYellowRight.setVisibility(View.VISIBLE);
+            }
+            if (mAlertChr == ARC_ONE) {
+                mArcRedBottom.setVisibility(View.VISIBLE);
+            }
+            if (mAlertChr == ARC_TWO) {
+                mArcYellowBottom.setVisibility(View.VISIBLE);
+            }
+            if (mAlertChr == ARC_THREE) {
+                mArcYellowBottomLevelTwo.setVisibility(View.VISIBLE);
+            }
+            if (mAlertChr == ARC_FOUR) {
+                mArcYellowBottomLevelThree.setVisibility(View.VISIBLE);
+            }
+            if (mAlertChr == ARC_FIVE) {
+                mArcYellowBottomLevelFour.setVisibility(View.VISIBLE);
+            }
+            if (mAlertChr == ARC_SIX) {
+                mArcYellowBottomLevelFive.setVisibility(View.VISIBLE);
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to add touch listeners in more cams popup filter buttons.
+     */
+    private void addMoreCamsTouchListeners() {
+        TraceLog.entryLog();
+        if (getContext() != null) {
+            if (mFavouriteButton != null) {
+                mFavouriteButton.setOnClickListener(this);
+            }
+            if (mVehicleButton != null) {
+                mVehicleButton.setOnClickListener(this);
+            }
+            if (mTrailerButton != null) {
+                mTrailerButton.setOnClickListener(this);
+            }
+            if (mAuxButtonMorecams != null) {
+                mAuxButtonMorecams.setOnClickListener(this);
+            }
+            if (mMoreCamsCloseButton != null) {
+                mMoreCamsCloseButton.setOnClickListener(this);
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to set visibility of more cams buttons when more cams popup is not available
+     */
+    private void setMoreCamsButtonVisibilityWhenMoreCamsPopupIsNotAvailable() {
+        TraceLog.entryLog();
+        if (!mIsMoreCamsVisible) {
+            if (mFavouriteButton != null) {
+                mFavouriteButton.setVisibility(View.GONE);
+            }
+            if (mMoreCamsFavoriteButtonForDisplay != null) {
+                mMoreCamsFavoriteButtonForDisplay.setVisibility(View.GONE);
+            }
+            if (mVehicleButton != null) {
+                mVehicleButton.setVisibility(View.GONE);
+            }
+            if (mTrailerButton != null) {
+                mTrailerButton.setVisibility(View.GONE);
+            }
+            if (mAuxButtonMorecams != null) {
+                mAuxButtonMorecams.setVisibility(View.GONE);
+            }
+            if (mMoreCamsCloseButton != null) {
+                mMoreCamsCloseButton.setVisibility(View.GONE);
+            }
+            if (mMorecamsPopup != null) {
+                mMorecamsPopup.setVisibility(View.GONE);
+            }
+            if (mMoreCamsScrollbarView != null) {
+                mMoreCamsScrollbarView.setVisibility(View.GONE);
+            }
+            if (mMoreCamsUpButton != null) {
+                mMoreCamsUpButton.setVisibility(View.GONE);
+            }
+            if (mMoreCamsDownButton != null) {
+                mMoreCamsDownButton.setVisibility(View.GONE);
+            }
+            if (mMoreCamsScrollbarThumb != null) {
+                mMoreCamsScrollbarThumb.setVisibility(View.GONE);
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     *  @brief Method to initialize window manager
+     */
+    private void initializeWindowManagerView() {
+        TraceLog.entryLog();
+        if (mWindowmanagerview == null) {
+            LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            if (inflater != null) {
+                if (ScreenResolution.getInstance(getContext()).getScreenSize()
+                        == CommonControlConstants.ScreenSize.TEN_POINT_TWO_FIVE_INCH && mVehicleModel == BEV) {
+                    mWindowmanagerview = inflater.inflate(R.layout.layout_windowmanager_1152_width, null);
+                } else {
+                    //CACAQ-24801 New WindowManager for CVADAS
+                    if (mCameraType == CVADAS) {
+                        mWindowmanagerview = inflater.inflate(R.layout.layout_windowmanager_cvadas, null);
+                    } else {
+                        mWindowmanagerview = inflater.inflate(R.layout.layout_windowmanager, null);
+                    }
+                }
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to add a button to window manager to handle touch.
+     */
+    public void addButtonForTouch() {
+        TraceLog.entryLog();
+        if (getContext() != null) {
+            LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            if (inflater != null) {
+                initializeWindowManagerView();
+                mCargoButton = mWindowmanagerview.findViewById(R.id.button_cargo);
+                mBackupButton = mWindowmanagerview.findViewById(R.id.button_backup);
+                mZoomButton = mWindowmanagerview.findViewById(R.id.button_zoom);
+                mAuxOneButton = mWindowmanagerview.findViewById(R.id.button_aux_one);
+                mAuxTwoButton = mWindowmanagerview.findViewById(R.id.button_aux_two);
+                mAuxButton = mWindowmanagerview.findViewById(R.id.button_aux);
+                mAuxButtonCvAdas = mWindowmanagerview.findViewById(R.id.button_auxCvAdas);
+                mCloseButton = mWindowmanagerview.findViewById(R.id.button_close);
+                mFrameLayout = mWindowmanagerview.findViewById(R.id.relative_layout_window_manager);
+                if (getContext() != null) {
+                    mWindowManager = (WindowManager) getContext().getSystemService(WINDOW_SERVICE);
+                    WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            WindowManager.LayoutParams.TYPE_DISPLAY_OVERLAY,
+                            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                                    | WindowManager.LayoutParams.FLAG_LOCAL_FOCUS_MODE,
+                            PixelFormat.TRANSPARENT);
+                    mFrameLayout.setFocusable(true);
+                    mFrameLayout.setClickable(true);
+                    mWindowManager.addView(mFrameLayout, params);
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ADD_TOUCH_BUTTON);
+                    TraceLog.log(Log.INFO, TAG, "Inside addButtonForTouch ");
+                }
+                if (isCloseButtonAvailable()) {
+                    TraceLog.log(Log.INFO, TAG, "isCloseButtonAvailable true");
+                    if (mCloseButton != null) {
+                        mCloseButton.setVisibility(View.VISIBLE);
+                        mCloseButton.requestFocus();
+                        mCloseButton.setOnClickListener(this);
+                    }
+                }
+                activateZoomButton();
+                //CACDF-162405 : Fix for screen switches and selections in svc blue screen.
+                /*The condition checks if the camera type is SVC and does not add touch listeners
+                in case of RVC touch listeners are added on the basis of camera view showing*/
+                if ((!isSvcOrTrscCvpm() && ((mCameraType == REAR_VIEW_CAMERA_DIGITAL
+                        || mCameraType == REAR_VIEW_CAMERA_ANALOG || mCameraType == TRSC_RVCM || mCameraType == CVADAS)
+                        && (mIsRvcCamStarted || mIsCargoCamStarted))) || mIsAuxCamStarted) {
+                    if (mIsRoleChanged) {
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_SET_ON_TOUCH_FOR_SCREEN_BUTTONS);
+                        mCargoButton.setOnTouchListener(this);
+                        mBackupButton.setOnTouchListener(this);
+                        mAuxOneButton.setOnTouchListener(this);
+                        mAuxButtonCvAdas.setOnTouchListener(this);
+                        mAuxButton.setOnTouchListener(this);
+                        mAuxTwoButton.setOnTouchListener(this);
+                        filterButtons(TOUCH_BUTTON);
+                    }
+                } else {
+                    TraceLog.log(Log.INFO, TAG, "Touch Listener not added");
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_TOUCH_LISTENER_NOT_ADDED);
+                }
+                activateTouchCoordinates();
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check if camera type is svc or ffc or trsc-cvpm.
+     * @return boolean : true if camera type is svc or ffc or trsc-cvpm.
+     */
+    public boolean isSvcOrFfcOrTrscCvpm() {
+        TraceLog.entryLog();
+        boolean isSurroundOrFrontCamAvailable = false;
+        if ((mCameraType == FORWARD_FACING_CAMERA) || (mCameraType == SURROUND_VIEW_CAMERA)
+                || (mCameraType == TRSC_CVPM)) {
+            isSurroundOrFrontCamAvailable = true;
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_SVC_FFC_TRSC, isSurroundOrFrontCamAvailable);
+        TraceLog.exitLog();
+        return isSurroundOrFrontCamAvailable;
+    }
+
+    /**
+     * @brief Method to check if camera type is svc trsc-cvpm.
+     * @return boolean : true if camera type is svc or trsc-cvpm.
+     */
+    public boolean isSvcOrTrscCvpm() {
+        TraceLog.entryLog();
+        boolean isSurroundCamAvailable = false;
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MCAMERA_TYPE, mCameraType);
+        if ((mCameraType == SURROUND_VIEW_CAMERA)
+                || (mCameraType == TRSC_CVPM)) {
+            isSurroundCamAvailable = true;
+        }
+        TraceLog.exitLog();
+        return isSurroundCamAvailable;
+    }
+
+    /**
+     * @brief Method to Activate zoom button
+     */
+    public void activateZoomButton() {
+        TraceLog.entryLog();
+        if (mZoomButton != null && mIsRoleChanged && !isCameraUnavailable()) {
+            mZoomButton.setOnTouchListener(this);
+            TraceLog.log(Log.INFO, TAG, "zoomButtonActivated");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_ADD_TOUCH_ZOOM_BUTTON_ENABLED);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to Activate Touch coordinates
+     */
+    public void activateTouchCoordinates() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_ACTIVATE_TOUCH_COORDINATES_PARAMS,
+                new Integer[]{mCameraStatus, mIsTrailerSvcViewStarted ? CONST_ONE
+                        : CONST_ZERO, mIsCameraUnavailable ? CONST_ONE : CONST_ZERO});
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_ROLE_CHANGED, mIsRoleChanged);
+        if (mIsRoleChanged && (((isSvcOrFfcOrTrscCvpm() || (mCameraType == CVADAS
+                && mStartedCamera != AUX_CAMERA_1 && mStartedCamera != AUX_CAMERA_2))
+                && mCameraStatus != CAMERA_DEACTIVATED
+                && mCameraStatus != CAMERA_STOPPED && !isCameraUnavailable())
+                || (mIsTrailerSvcViewStarted && !isCameraUnavailable()))) {
+            mActivateTouchCoordinatesHandler.removeCallbacksAndMessages(null);
+            mActivateTouchCoordinatesHandler.post(new Runnable() {
+                public void run() {
+                    if (mZoomButton != null) {
+                        mZoomButton.setVisibility(View.GONE);
+                    }
+                    if (!isOptCamLaunched(mCameraLaunchMode) && (mCameraType != CVADAS)) {
+                        TraceLog.log(Log.INFO, TAG, "optCamLaunched true");
+                        resetOptCameraButtonVisibility();
+                        resetOptCameraTouchButtonVisibility();
+                    } else if (mCameraType == CVADAS) {
+                        mCloseButton.setVisibility(View.GONE);
+                    } else {
+                        TraceLog.log(Log.INFO, TAG, "optCamLaunched false");
+                        if (mCameraType == TRAILER_SURROUND_CAMERA && mIsTrailerSvcViewStarted) {
+                            resetOptCameraButtonVisibility();
+                            resetOptCameraTouchButtonVisibility();
+                        }
+                    }
+                }
+            });
+            TraceLog.log(Log.INFO, TAG, "setOnTouchListener enabled for layout");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_ACTIVATE_TOUCH_COORDS);
+            mFrameLayout.setFocusableInTouchMode(true);
+            mFrameLayout.setOnTouchListener(this);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to reset Optional Camera touch Buttons visibility
+     */
+    private void resetOptCameraTouchButtonVisibility() {
+        TraceLog.entryLog();
+        if (mCloseButton != null && mCargoButton != null && mBackupButton != null
+                && mAuxOneButton != null && mAuxTwoButton != null
+                && mAuxButton != null && mAuxButtonCvAdas != null) {
+            mCloseButton.setVisibility(View.GONE);
+            mCargoButton.setVisibility(View.GONE);
+            mBackupButton.setVisibility(View.GONE);
+            mAuxOneButton.setVisibility(View.GONE);
+            mAuxTwoButton.setVisibility(View.GONE);
+            mAuxButton.setVisibility(View.GONE);
+            mAuxButtonCvAdas.setVisibility(View.GONE);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_RESET_OPT_CAM_TOUCH_BTNS);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to reset Optional Camera surface Buttons visibility
+     */
+    private void resetOptCameraButtonVisibility() {
+        TraceLog.entryLog();
+        mResetOptionalCamVisibilityHandler.removeCallbacksAndMessages(null);
+        mResetOptionalCamVisibilityHandler.post(new Runnable() {
+            public void run() {
+                if (mAuxButtonView != null && mAuxButtonCvAdasView != null
+                        && mAuxOneButtonView != null && mAuxTwoButtonView != null) {
+                    mAuxButtonView.setVisibility(View.GONE);
+                    mAuxOneButtonView.setVisibility(View.GONE);
+                    mAuxTwoButtonView.setVisibility(View.GONE);
+                    mAuxButtonCvAdasView.setVisibility(View.GONE);
+                } else {
+                    TraceLog.log(Log.WARN, TAG, "Aux surface buttons not initialized ");
+                }
+                if (mAuxButton != null && mAuxButtonCvAdas != null && mAuxOneButton != null && mAuxTwoButton != null) {
+                    mAuxOneButton.setVisibility(View.GONE);
+                    mAuxTwoButton.setVisibility(View.GONE);
+                    mAuxButton.setVisibility(View.GONE);
+                    mAuxButtonCvAdas.setVisibility(View.GONE);
+                } else {
+                    TraceLog.log(Log.WARN, TAG, "Aux touch buttons not initialized ");
+                }
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_RESET_OPT_CAM_SURFACE_BTNS);
+            }
+        });
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to reset zoom Camera Buttons visibility
+     */
+    private void resetZoomCameraButtonVisibility() {
+        TraceLog.entryLog();
+        mZoomButtonVisibilityHandler.removeCallbacksAndMessages(null);
+        mZoomButtonVisibilityHandler.post(new Runnable() {
+            @Override
+            public void run() {
+                if (mZoomButtonView != null) {
+                    mZoomButtonView.setVisibility(View.GONE);
+                } else {
+                    TraceLog.log(Log.WARN, TAG, "Zoom surface buttons not initialized ");
+                }
+                if (mZoomButton != null) {
+                    mZoomButton.setVisibility(View.GONE);
+                } else {
+                    TraceLog.log(Log.WARN, TAG, "Zoom touch buttons not initialized ");
+                }
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_RESET_ZOOM_CAM_SURFACE_BTNS);
+            }
+        });
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to remove button added to window manager to handle touch.
+     */
+    public void removeButtonForTouch() {
+        TraceLog.entryLog();
+        if ((getActivity() != null) && (mFrameLayout != null && mFrameLayout.getParent() != null)) {
+            mFrameLayout.setFocusable(false);
+            mFrameLayout.setClickable(false);
+            mWindowManager.removeView(mFrameLayout);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_REMOVE_TOUCH_BUTTON);
+            TraceLog.log(Log.INFO, TAG, "Inside removeButtonForTouch ");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to re-draw on the canvas of the surface.
+     * @param canvas : canvas of surface.
+     */
+    public void redrawCanvas(Canvas canvas) {
+        TraceLog.entryLog();
+        if (canvas != null) {
+            canvas.drawColor(getResources().getColor(hmi.common.resources.R.color.transparent),
+                    PorterDuff.Mode.SRC);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_REDRAW);
+            TraceLog.log(Log.INFO, TAG, "Inside redrawCanvas: ");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get overlay surface.
+     */
+    private void getOverlaySurface() {
+        TraceLog.entryLog();
+        mSurface = mCameraRvcPresenter.getSurface();
+        if (isOptCamActive() || mIsTrailerSvcViewStarted) {
+            mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+        } else {
+            mNormalRvcSurfaceHandler.setSurface(mSurface);
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_OVERLAY_SURFACE);
+        TraceLog.log(Log.INFO, TAG, "surface " + mSurface);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Click listeners of the class.
+     * @param view : object of View.
+     */
+    @Override
+    public void onClick(View view) {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_CLICK, view.getId());
+        switch (view.getId()) {
+            case R.id.button_favourites:
+                mHandleMoreCamsCategorySwitchTask = new HandleMoreCamsCategorySwitchTask();
+                mCategorySwitchAsyncTaskArray.add(mHandleMoreCamsCategorySwitchTask);
+                mHandleMoreCamsCategorySwitchTask.execute(FAVOURITE_CAMERA_LIST);
+                updateFavoriteTextVisibility(FAVOURITE_CAMERA_LIST);
+                break;
+            case R.id.button_vehicle:
+                // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                // from More cams popup if CameraType is TRSC status is active
+                if (!mGrayOutVehicleTabWhenTrscStatusActive) {
+                    mNoFavouritesText.setVisibility(View.GONE);
+                    mHandleMoreCamsCategorySwitchTask = new HandleMoreCamsCategorySwitchTask();
+                    mCategorySwitchAsyncTaskArray.add(mHandleMoreCamsCategorySwitchTask);
+                    mHandleMoreCamsCategorySwitchTask.execute(VEHICLE_CAMERA_LIST);
+                    updateFavoriteTextVisibility(VEHICLE_CAMERA_LIST);
+                } else {
+                    playRejectionTone();
+                }
+                break;
+            case R.id.button_trailer:
+                mNoFavouritesText.setVisibility(View.GONE);
+                mHandleMoreCamsCategorySwitchTask = new HandleMoreCamsCategorySwitchTask();
+                mCategorySwitchAsyncTaskArray.add(mHandleMoreCamsCategorySwitchTask);
+                mHandleMoreCamsCategorySwitchTask.execute(TRAILER_CAMERA_LIST);
+                updateFavoriteTextVisibility(TRAILER_CAMERA_LIST);
+                break;
+            case R.id.button_aux_morecams:
+                mNoFavouritesText.setVisibility(View.GONE);
+                mHandleMoreCamsCategorySwitchTask = new HandleMoreCamsCategorySwitchTask();
+                mCategorySwitchAsyncTaskArray.add(mHandleMoreCamsCategorySwitchTask);
+                mHandleMoreCamsCategorySwitchTask.execute(AUX_CAMERA_LIST);
+                updateFavoriteTextVisibility(AUX_CAMERA_LIST);
+                break;
+            case R.id.more_cams_close:
+                mMaintainMoreCamsPopupInSvcScreen = false;
+                sendMoreCamsCloseButtonPressedStatusToDaemon();
+                closeMoreCamsPopup();
+                if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+
+                    if (!mIsTrailerSvcViewStarted && !isOptCamActive()) {
+                        if (mIsCautionMessageNotCompleted) {
+                            mLogUtility.info(CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_AFTER_CLOSING_MORECAM_POPUP_FOR_SVC);
+                            TraceLog.log("caution message shows after closing more cam popup for svc case");
+                            drawCanvas();
+                        } else {
+                            checkSvcViews();
+                            if (!mIsCameraNotInPositionDelayExpired) {
+                                TraceLog.log(Log.INFO, TAG, "More Cams Close: true");
+                                drawCanvas();
+                            }
+                        }
+                    } else {
+                        if (mIsTrailerSvcViewStarted && mIsCautionMessageNotCompleted) {
+                            mLogUtility
+                                    .info(CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_AFTER_CLOSING_MORECAM_POPUP_FOR_TRAILER);
+                            TraceLog.log("caution message shows after closing more cam popup for trailer svc case");
+                            drawOptCamCanvas();
+                        }
+                    }
+                }
+                break;
+            case R.id.button_close:
+                if (mIsStartCameraApiCalled) {
+                    mIsStartCameraApiCalled = false;
+                } else {
+                    TraceLog.log(Log.INFO, TAG, "Start camera API not called");
+                    mLogUtility.info(CameraHmiLogIds.CAMERA_RVC_FRAGMENT_INSIDE_BUTTON_CLOSE_START_NOT_CALLED);
+                }
+                if (mCamera == AUX_CAMERA && mCameraType == SURROUND_VIEW_CAMERA) {
+                    if (!mAuxcameraBlueScreenShown) {
+                        TraceLog.log(Log.INFO, TAG, "Aux Blue screen is not shown,timer is resetting");
+                        /* if Aux Camera blue screen is not displayed, resetting the timer */
+                        if (mHandlerInstance != null) {
+                            mHandlerInstance.removeCallbacksAndMessages(null);
+                        }
+                    }
+                    if (mNormalRvcOptCamSurfaceHandler != null) {
+                        mNormalRvcOptCamSurfaceHandler.removeCallbacksAndMessages(null);
+                    }
+                }
+                mCameraRvcPresenter.stopCamera();
+                TraceLog.log(Log.INFO, TAG, "Button clicked: stopCamera() api called");
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_CLICK_STOP_API_CALLED);
+                break;
+            case R.id.more_cams_up_btn:
+                TraceLog.log(Log.INFO, TAG, "onClick: more_cams_up_btn");
+                if (isStartOfList()) {
+                    playRejectionTone();
+                } else {
+                    moreCamsPopupRvUpButtonPressed();
+                }
+                break;
+            case R.id.more_cams_down_btn:
+                TraceLog.log(Log.INFO, TAG, "onClick: more_cams_down_btn");
+                if (isEndOfList()) {
+                    playRejectionTone();
+                } else {
+                    moreCamsPopupRvDownButtonPressed();
+                }
+                break;
+            case R.id.popup_close_button_touch:
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_CLICK_TRG_POPUP_CLOSE_BUTTON);
+                closeLockOutPopup();
+                break;
+            default:
+                TraceLog.log(Log.INFO, TAG, "Button clicked: Default class called");
+                break;
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to update canvas after scrolling in more-cams view
+     * @param canvas : camera canvas
+     */
+    public void updateMoreCamsViewAfterScroll(Canvas canvas) {
+        TraceLog.entryLog();
+        synchronized (mIsMoreCamsPopupUpdating) {
+            TraceLog.log(Log.INFO, TAG, "addMoreCamsRecyclerViewToCanvas");
+            if (getContext() != null) {
+                int scrollPosition = mMoreCamsLayoutManager.findFirstCompletelyVisibleItemPosition();
+                mSurfaceRecyclerView.scrollToPosition(scrollPosition);
+                updateMoreCamsScrollThumbPosition();
+                mMoreCamsScrollbarThumbForDisplay.setY((float) mMoreCamsThumbVerticalPosition);
+                updateVisibilityOfMoreCamsScrollView();
+
+                mMoreCamsRelativeLayout.removeAllViews();
+                mMoreCamsRelativeLayout.addView(mMoreCamPopupView);
+                mMoreCamsRelativeLayout.measure(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                mMoreCamsRelativeLayout.layout(CONST_ZERO, CONST_ZERO, CONST_ZERO, CONST_ZERO);
+                mMoreCamsRelativeLayout.draw(canvas);
+                if (mMoreCamButtonList != null) {
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAM_BUTTON_LIST,
+                            "List in updateMoreCamsViewAfterScroll: " + mMoreCamButtonList);
+                }
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_UPDATE_MORE_CAMS_AFTER_SCROLL);
+                mIsMoreCamPopupScrollingStarted = false;
+            } else {
+                TraceLog.log(Log.WARN, TAG, "updateMoreCamsViewAfterScroll context is null");
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * Method to scroll camera list in more-cam poup when up button is pressed.
+     */
+    private void moreCamsPopupRvUpButtonPressed() {
+        TraceLog.entryLog();
+        if (!isStartOfList()) {
+            int firstVisibleItemPosition = mMoreCamsLayoutManager.findFirstCompletelyVisibleItemPosition();
+            TraceLog.log(Log.INFO, TAG, "firstVisibleItemPosition " + firstVisibleItemPosition);
+            int rowCount = getNumberOfMoreCamGridRows();
+            int newPosition = CONST_ZERO;
+
+            if (rowCount == CONST_THREE || rowCount == CONST_FOUR) {
+                if (firstVisibleItemPosition >= MORE_CAMS_POPUP_ICON_POSITION_SIX) {
+                    newPosition = CONST_ZERO;
+                }
+            } else {
+                if (firstVisibleItemPosition >= MORE_CAMS_POPUP_ICON_POSITION_FOURTEEN) {
+                    newPosition = MORE_CAMS_POPUP_ICON_POSITION_TWELVE;
+                } else if (firstVisibleItemPosition >= MORE_CAMS_POPUP_ICON_POSITION_TWELVE) {
+                    newPosition = MORE_CAMS_POPUP_ICON_POSITION_NINE;
+                } else if (firstVisibleItemPosition >= MORE_CAMS_POPUP_ICON_POSITION_NINE) {
+                    newPosition = MORE_CAMS_POPUP_ICON_POSITION_THREE;
+                } else if (firstVisibleItemPosition >= MORE_CAMS_POPUP_ICON_POSITION_SIX) {
+                    newPosition = CONST_ZERO;
+                } else {
+                    TraceLog.log(Log.INFO, TAG, "More cam popup up button pressed: New position not handled");
+                }
+            }
+            mMoreCamsLayoutManager.smoothScrollToPosition(mMoreCamsRecyclerview, null, newPosition);
+        } else {
+            TraceLog.log(Log.WARN, TAG, "MoreCamsPopupUpButtonPressed start of list");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * Method to scroll camera list in morecam popup when down button is pressed.
+     */
+    private void moreCamsPopupRvDownButtonPressed() {
+        TraceLog.entryLog();
+        if (!isEndOfList()) {
+            int lastVisibleItemPosition = mMoreCamsLayoutManager.findLastCompletelyVisibleItemPosition();
+            TraceLog.log(Log.INFO, TAG, "lastVisibleItemPosition: " + lastVisibleItemPosition);
+            int newPosition = MORE_CAMS_POPUP_ICON_POSITION_SIX;
+            int rowCount = getNumberOfMoreCamGridRows();
+
+            if (rowCount == CONST_THREE) {
+                if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_FIVE) {
+                    newPosition = MORE_CAMS_POPUP_ICON_POSITION_SIX;
+                }
+            } else if (rowCount == CONST_FOUR) {
+                if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_FIVE) {
+                    newPosition = MORE_CAMS_POPUP_ICON_POSITION_NINE;
+                }
+            } else {
+                if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_TWO) {
+                    newPosition = MORE_CAMS_POPUP_ICON_POSITION_THREE;
+                } else if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_FIVE) {
+                    newPosition = MORE_CAMS_POPUP_ICON_POSITION_SIX;
+                } else if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_EIGHT) {
+                    newPosition = MORE_CAMS_POPUP_ICON_POSITION_NINE;
+                } else if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_ELEVEN) {
+                    if (rowCount == CONST_FIVE) {
+                        newPosition = MORE_CAMS_POPUP_ICON_POSITION_TWELVE;
+                    } else {
+                        newPosition = MORE_CAMS_POPUP_ICON_POSITION_FIFTEEN;
+                    }
+                } else {
+                    TraceLog.log(Log.INFO, TAG, "More cam popup down button pressed: new position not handled");
+                }
+            }
+            mMoreCamsLayoutManager.smoothScrollToPosition(mMoreCamsRecyclerview, null, newPosition);
+        } else {
+            TraceLog.log(Log.WARN, TAG, "MoreCamsPopupRvDownButtonPressed end of list");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check that the more-cams scroll view is available or not
+     * @return boolean : Scroll view availability
+     */
+    private boolean isMoreCamsScrollViewAvailable() {
+        TraceLog.entryLog();
+        boolean isScrollViewAvailable = false;
+        if (mMoreCamsTouchAdapter.getItemCount() > MORE_CAMS_POPUP_ICONS_IN_PAGE) {
+            isScrollViewAvailable = true;
+        }
+        TraceLog.exitLog();
+        return isScrollViewAvailable;
+    }
+
+    /**
+     * @brief Method to update visibility of more cams scroll view components
+     */
+    private void updateVisibilityOfMoreCamsScrollView() {
+        TraceLog.entryLog();
+        if (isMoreCamsScrollViewAvailable()) {
+            if (mMoreCamsUpButton != null) {
+                mMoreCamsUpButton.setVisibility(View.VISIBLE);
+            }
+            if (mMoreCamsDownButton != null) {
+                mMoreCamsDownButton.setVisibility(View.VISIBLE);
+            }
+            if (mMoreCamsScrollbarView != null) {
+                mMoreCamsScrollbarView.setVisibility(View.VISIBLE);
+            }
+            if (mMoreCamsScrollbarThumb != null) {
+                mMoreCamsScrollbarThumb.setVisibility(View.VISIBLE);
+                mMoreCamsScrollbarThumb.setOnTouchListener(this);
+            }
+            updateVisibilityOfMoreCamsScrollViewArrowButtons();
+        } else {
+            if (mMoreCamsUpButton != null) {
+                mMoreCamsUpButton.setVisibility(View.GONE);
+            }
+            if (mMoreCamsDownButton != null) {
+                mMoreCamsDownButton.setVisibility(View.GONE);
+            }
+            if (mMoreCamsScrollbarView != null) {
+                mMoreCamsScrollbarView.setVisibility(View.GONE);
+            }
+            if (mMoreCamsScrollbarThumb != null) {
+                mMoreCamsScrollbarThumb.setVisibility(View.GONE);
+            }
+            if (mMoreCamsUpButtonForDisplay != null) {
+                mMoreCamsUpButtonForDisplay.setVisibility(View.GONE);
+            }
+            if (mMoreCamsDownButtonForDisplay != null) {
+                mMoreCamsDownButtonForDisplay.setVisibility(View.GONE);
+            }
+            if (mMoreCamsScrollbarViewForDisplay != null) {
+                mMoreCamsScrollbarViewForDisplay.setVisibility(View.GONE);
+            }
+            if (mMoreCamsScrollbarThumbForDisplay != null) {
+                mMoreCamsScrollbarThumbForDisplay.setVisibility(View.VISIBLE);
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to update visibility of more cams scroll view arrow buttons
+     */
+    private void updateVisibilityOfMoreCamsScrollViewArrowButtons() {
+        TraceLog.entryLog();
+        if (mMoreCamsUpButtonForDisplay != null) {
+            mMoreCamsUpButtonForDisplay.setVisibility(View.VISIBLE);
+            if (isStartOfList()) {
+                mMoreCamsUpButtonForDisplay.setBackground(getResources().getDrawable(
+                        hmi.common.resources.R.drawable.scroll_bar_bt_bg_disabled));
+                mMoreCamsUpButtonForDisplay.setImageResource(
+                        hmi.common.resources.R.drawable.ic_arrow_up_disabled_40);
+                if (mMoreCamsUpButton != null) {
+                    mMoreCamsUpButton.setSoundEffectsEnabled(false);
+                }
+            } else {
+                mMoreCamsUpButtonForDisplay.setBackground(getResources().getDrawable(
+                        hmi.common.resources.R.drawable.scroll_bar_bt_bg));
+                mMoreCamsUpButtonForDisplay.setImageResource(
+                        hmi.common.resources.R.drawable.ic_arrow_up_40);
+                if (mMoreCamsUpButton != null) {
+                    mMoreCamsUpButton.setSoundEffectsEnabled(true);
+                }
+            }
+        }
+        if (mMoreCamsDownButtonForDisplay != null) {
+            mMoreCamsDownButtonForDisplay.setVisibility(View.VISIBLE);
+            if (isEndOfList()) {
+                mMoreCamsDownButtonForDisplay.setBackground(getResources().getDrawable(
+                        hmi.common.resources.R.drawable.scroll_bar_bt_bg_disabled));
+                mMoreCamsDownButtonForDisplay.setImageResource(
+                        hmi.common.resources.R.drawable.ic_arrow_down_disabled_40);
+                if (mMoreCamsDownButton != null) {
+                    mMoreCamsDownButton.setSoundEffectsEnabled(false);
+                }
+            } else {
+                mMoreCamsDownButtonForDisplay.setBackground(getResources().getDrawable(
+                        hmi.common.resources.R.drawable.scroll_bar_bt_bg));
+                mMoreCamsDownButtonForDisplay.setImageResource(
+                        hmi.common.resources.R.drawable.ic_arrow_down_40);
+                if (mMoreCamsDownButton != null) {
+                    mMoreCamsDownButton.setSoundEffectsEnabled(true);
+                }
+            }
+        }
+        if (mMoreCamsScrollbarViewForDisplay != null) {
+            mMoreCamsScrollbarViewForDisplay.setVisibility(View.VISIBLE);
+        }
+        if (mMoreCamsScrollbarThumbForDisplay != null) {
+            mMoreCamsScrollbarThumbForDisplay.setVisibility(View.VISIBLE);
+            int moreCamsPageCount = getNumberOfMoreCamPages();
+            ViewGroup.LayoutParams scrollBarThumbViewParams = mMoreCamsScrollbarThumbForDisplay.getLayoutParams();
+            int totalTrackHeight = MORE_CAMS_SCROLL_VIEW_HEIGHT;
+            if (moreCamsPageCount != CONST_ZERO) {
+                scrollBarThumbViewParams.height = totalTrackHeight / moreCamsPageCount;
+            } else {
+                scrollBarThumbViewParams.height = CONST_ZERO;
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to update visibility of more cams scroll view thumb position
+     */
+    private void updateMoreCamsScrollThumbPosition() {
+        TraceLog.entryLog();
+        int firstVisibleItemPosition = CONST_ZERO;
+        int lastCompletelyVisibleItemPosition = CONST_ZERO;
+        if (mMoreCamsRecyclerview != null) {
+            firstVisibleItemPosition = ((GridLayoutManager) mMoreCamsRecyclerview
+                    .getLayoutManager()).findFirstCompletelyVisibleItemPosition();
+            lastCompletelyVisibleItemPosition = ((GridLayoutManager) mMoreCamsRecyclerview
+                    .getLayoutManager()).findLastCompletelyVisibleItemPosition();
+        }
+        int rowCount = getNumberOfMoreCamGridRows();
+        int pageCount = getNumberOfMoreCamPages();
+        int totalTrackSize = MORE_CAMS_SCROLL_VIEW_HEIGHT;
+        int rowPositionOffSet = CONST_ZERO;
+        if (rowCount != CONST_ZERO) {
+            rowPositionOffSet = MORE_CAMS_SCROLL_VIEW_HEIGHT / rowCount;
+        }
+        int pagePositionOffSet  = CONST_ZERO;
+        if (pageCount != CONST_ZERO) {
+            pagePositionOffSet = MORE_CAMS_SCROLL_VIEW_HEIGHT / pageCount;
+        }
+
+        int itemCount = mMoreCamsTouchAdapter.getItemCount();
+        if (firstVisibleItemPosition == CONST_ZERO) {
+            mMoreCamsThumbVerticalPosition = CONST_ZERO;
+        } else if (lastCompletelyVisibleItemPosition == (itemCount - CONST_ONE)) {
+            mMoreCamsThumbVerticalPosition = (double) totalTrackSize - (double) pagePositionOffSet;
+        } else {
+            switch (firstVisibleItemPosition) {
+                case MORE_CAMS_POPUP_ICON_POSITION_THREE:
+                    mMoreCamsThumbVerticalPosition = rowPositionOffSet;
+                    break;
+                case MORE_CAMS_POPUP_ICON_POSITION_SIX:
+                    mMoreCamsThumbVerticalPosition = rowPositionOffSet * CONST_TWO;
+                    break;
+                case MORE_CAMS_POPUP_ICON_POSITION_NINE:
+                    mMoreCamsThumbVerticalPosition = rowPositionOffSet * CONST_THREE;
+                    break;
+                case MORE_CAMS_POPUP_ICON_POSITION_TWELVE:
+                    mMoreCamsThumbVerticalPosition = rowPositionOffSet * CONST_FOUR;
+                    break;
+                case MORE_CAMS_POPUP_ICON_POSITION_FIFTEEN:
+                    mMoreCamsThumbVerticalPosition = rowPositionOffSet * CONST_FIVE;
+                    break;
+                default:
+                    TraceLog.log(Log.INFO, TAG, "updateMoreCamsScrollThumbPosition: "
+                            + firstVisibleItemPosition);
+                    break;
+            }
+        }
+        TraceLog.entryLog();
+    }
+
+    /**
+     * @brief Method to check if the list is in starting position
+     * @return boolean : list start status
+     */
+    private boolean isStartOfList() {
+        TraceLog.entryLog();
+        boolean isStart = false;
+        if (mMoreCamsRecyclerview != null) {
+            int firstCompletelyVisibleItemPosition = ((GridLayoutManager) mMoreCamsRecyclerview
+                    .getLayoutManager()).findFirstCompletelyVisibleItemPosition();
+            if (firstCompletelyVisibleItemPosition == CONST_ZERO) {
+                isStart = true;
+            }
+
+            int rowCount = getNumberOfMoreCamGridRows();
+            if (rowCount == CONST_THREE || rowCount == CONST_FOUR) {
+                if (firstCompletelyVisibleItemPosition < MORE_CAMS_POPUP_ICON_POSITION_THREE) {
+                    isStart = true;
+                } else {
+                    isStart = false;
+                }
+            }
+        }
+        TraceLog.exitLog();
+        return isStart;
+    }
+
+    /**
+     * @brief Method to check if the list is in end position
+     * @return  boolean : list end status
+     */
+    private boolean isEndOfList() {
+        TraceLog.entryLog();
+        boolean isStop = false;
+        if (mMoreCamsRecyclerview != null) {
+            int lastCompletelyVisibleItemPosition = ((GridLayoutManager) mMoreCamsRecyclerview
+                    .getLayoutManager()).findLastCompletelyVisibleItemPosition();
+            int itemCount = mMoreCamsRecyclerview.getAdapter().getItemCount();
+            if (lastCompletelyVisibleItemPosition == (itemCount - CONST_ONE)) {
+                isStop = true;
+            }
+
+            int rowCount = getNumberOfMoreCamGridRows();
+            if (rowCount == CONST_THREE || rowCount == CONST_FOUR) {
+                if (lastCompletelyVisibleItemPosition > MORE_CAMS_POPUP_ICON_POSITION_FIVE) {
+                    isStop = true;
+                } else {
+                    isStop = false;
+                }
+            }
+        }
+        TraceLog.exitLog();
+        return isStop;
+    }
+
+    /**
+     * @brief Method to get total more-cams popup pages
+     * @return int : Number of more cam pages
+     */
+    private int getNumberOfMoreCamPages() {
+        TraceLog.entryLog();
+        int numOfPages;
+        int totalItems = mMoreCamsTouchAdapter.getItemCount();
+        numOfPages = (totalItems + MORE_CAMS_POPUP_ICONS_IN_PAGE - CONST_ONE) / MORE_CAMS_POPUP_ICONS_IN_PAGE;
+        TraceLog.exitLog();
+        return numOfPages;
+    }
+
+    /**
+     * @brief Method to get total more-cams popup rows
+     * @return int : Number of more cam rows
+     */
+    private int getNumberOfMoreCamGridRows() {
+        TraceLog.entryLog();
+        int numOfRows;
+        int totalItems = mMoreCamsTouchAdapter.getItemCount();
+        numOfRows = (totalItems + MORE_CAMS_POPUP_ICONS_IN_ROW - CONST_ONE) / MORE_CAMS_POPUP_ICONS_IN_ROW;
+        TraceLog.exitLog();
+        return numOfRows;
+    }
+
+    /**
+     * @brief Method to notify camera status.
+     * @param status : status of camera.
+     */
+    @Override
+    public void notifyCameraStatus(int status) {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_CAMERA_STATUS, status);
+        mCameraStatus = status;
+        if (!mIsInsideOnStop) {
+            updateMainCamSurface();
+        } else {
+            if (status == CAMERA_DEACTIVATED) {
+                mHandlerInstance.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        releaseSurface();
+                        finishCameraActivity();
+                    }
+                });
+            }
+            cameraStopLog();
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief aux camera button status callback for normal rvc.
+     * @param status : aux camera button status
+     */
+    @Override
+    public void notifyAuxCameraButtonStatus(int status) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "notifyAuxCameraButtonStatus: status " + status);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_AUX_BTN_STATUS,
+                "status: " + status + "mCameraType: " + mCameraType);
+        mAuxButtonStatus = status;
+        updateAuxCamButtonVisibility();
+        if ((mIsVehicleModelSupported) && mCameraType == TRSC_RVCM && mVehicleModel != DT25
+                && (mStartedCamera != AUX_CAMERA_1) && (mStartedCamera != AUX_CAMERA_2)) {
+            mNormalRvcSurfaceHandler.sendEmptyMessage(AUX_CAMERA_VISIBILITY_UPDATE);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief aux camera button status callback for normal rvc.
+     * @param status : aux camera button status
+     */
+    @Override
+    public void notifyThaStatus(int status) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "CameraRvcFragment: notifyThaStatus: " + status);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_THA_STATUS,
+                "status: " + status);
+        mThaStatus = status;
+        if (updateAuxCamButtonVisibility()) {
+            if ((mIsVehicleModelSupported) && (mCameraType == TRSC_RVCM || mCameraType == CVADAS)
+                    && mVehicleModel == DT25 && (mStartedCamera != AUX_CAMERA_1) && (mStartedCamera != AUX_CAMERA_2)) {
+                mNormalRvcSurfaceHandler.sendEmptyMessage(AUX_CAMERA_VISIBILITY_UPDATE);
+                // Fix for CACDF-175832, Touch not released issue on THA
+                if (mCameraType == CVADAS) {
+                    setTouchCoords(false, 0, 0);
+                }
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Gear Engaged status callback for normal rvc.
+     * @param status : Gear Engaged status
+     */
+    @Override
+    public void notifyGearEngagedStatus(int status) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "CameraRvcFragment: notifyGearEngagedStatus: " + status);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_GEAR_ENGAGED_STATUS,  "status: " + status);
+        mGearEngagedStatus = status;
+        if (updateAuxCamButtonVisibility()) {
+            if (mCameraType == CVADAS && mVehicleModel == DT25
+                    && (mStartedCamera != AUX_CAMERA_1) && (mStartedCamera != AUX_CAMERA_2)) {
+                mNormalRvcSurfaceHandler.sendEmptyMessage(AUX_CAMERA_VISIBILITY_UPDATE);
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to update main camera surface based on the status.
+     */
+    private void updateMainCamSurface() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_UPDATE_MAIN_CAM_SURFACE,
+                "status:" + mCameraStatus + " mCameraType:" + mCameraType);
+        switch (mCameraStatus) {
+            case CAMERA_BLOCKED:
+                handleCameraBlockedStatus();
+                break;
+            case CAMERA_ACTIVATED:
+                updateMainCameraStarted();
+                if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                    if (mCameraLaunchMode == TRG) {
+                        mIsTrgActivated = true;
+                    } else {
+                        mIsTrgActivated = false;
+                    }
+                    mCameraLaunchMode = SURROUND_VIEW_CAMERA;
+                    mShowCameras[INDEX_AUX1_BUTTON] = CAMERA_BUTTON_DISABLED;
+                    mShowCameras[INDEX_AUX2_BUTTON] = CAMERA_BUTTON_DISABLED;
+                    mShowCameras[INDEX_AUX_BUTTON] = CAMERA_BUTTON_DISABLED;
+                    resetOptCameraButtonVisibility();
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_CAMERA_ACTIVATED_LAUNCH_MODE, mCameraLaunchMode);
+                    if (isLockOutPopupVisible()) {
+                        if (!mIsTrgActivated) {
+                            closeLockOutPopup();
+                        }
+                    } else {
+                        if (mTrgPopupStatus) {
+                            setMoreCamsVisible(false);
+                            setLockOutPopupVisibility(true);
+                            mNormalRvcSurfaceHandler.sendEmptyMessage(SHOW_LOCK_OUT_POPUP);
+                        }
+                    }
+                }
+                if (mIsVehicleModelSupported) {
+                    mActivationMode = CAMERA_ACTIVATED;
+                }
+                getAuxCameraButtonStatus();
+                getThaStatus();
+                updateAuxCamButtonVisibility();
+                if (mCameraType == REAR_VIEW_CAMERA_ANALOG || mCameraType == REAR_VIEW_CAMERA_DIGITAL) {
+                    if (mCameraType == REAR_VIEW_CAMERA_DIGITAL) {
+                        resetZoomCameraButtonVisibility();
+                    }
+                    resetOptCameraButtonVisibility();
+                }
+                if (mActivationMode == CAMERA_SWINGDOORS) {
+                    if (mHandlerInstance != null) {
+                        mHandlerInstance.removeCallbacksAndMessages(null);
+                    }
+                    mIsCautionMessageDelayExpired = false;
+                    drawCanvas();
+                }
+
+                getVideoInputStatus();
+                if (!isLockOutPopupVisible()) {
+                    if (mActivationMode == CAMERA_STOP_CHATTERING_ACTIVATED) {
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_REVERSE_STATUS_IN_DELAY_MODE);
+                        if ((!isCautionMessageDelayExpired())
+                                && ((mStartedCamera == MAIN_CAMERA)
+                                && (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM))) {
+                            /*cacdf-150025:checking caution message status while camera's delay status is on,
+                            main camera must be svc or trsc-cvpm*/
+                            TraceLog.log(Log.INFO, TAG,
+                                    "Camera status Activated : Caution message not expired");
+                            mLogUtility.info(CRF_CAUTION_MESSAGE_NOT_EXPIRED_IN_CAMERA_ACTIVATED);
+                            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_ACTIVATED);
+                            drawCanvasMain();
+                        }
+                    } else {
+                        TraceLog.log(Log.INFO, TAG, "Camera status Activated : "
+                                + "Activation mode is camera stop chattering activated");
+                        mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_ACTIVATED);
+                    }
+
+                }
+                break;
+            case CAMERA_UNAVAILABLE:
+                updateMainCameraStarted();
+                updateAuxCamButtonVisibility();
+                mIsCameraUnavailable = true;
+                drawUnavailableCautionMessage();
+                break;
+            case CAMERA_ACTIVATED_MANUALLY:
+                updateMainCameraStarted();
+                updateAuxCamButtonVisibility();
+                break;
+            case CAMERA_STARTED:
+                mLastStartedCameraIsMain = true;
+                updateMainCameraStarted();
+                if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                    resetOptCameraButtonVisibility();
+                }
+                mIsStartCameraApiCalled = false;
+                mIsNeedToStopCameraInOnStop = false;
+                if (!isCameraUnavailable()) {
+                    if (!isLockOutPopupVisible() && mTrgPopupStatus) {
+                        setLockOutPopupVisibility(true);
+                        mNormalRvcSurfaceHandler.sendEmptyMessage(SHOW_LOCK_OUT_POPUP);
+                    }
+                }
+                getThaStatus();
+                TraceLog.log(Log.INFO, TAG, "CAMERA_STARTED:: notifyThaStatus: " + mThaStatus);
+                updateAuxCamButtonVisibility();
+                //CACAQ-18308 :  For maintaining more-cams popup over SVC screen
+                if ((mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM)
+                        && ((mMaintainMoreCamsPopupInSvcScreen && mIsMoreCamsVisible)
+                        || (mIsTrailerSvcViewStarted && mIsMoreCamsVisible))) {
+                    TraceLog.log(Log.INFO, TAG, "SVC camera started, need to maintain "
+                            + "more-cams popup in SVC screen");
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_MAINTAIN_MORE_CAMS_POPUP_IN_SVC);
+                    initializeAndActivateMoreCamsPopup();
+                    mMaintainMoreCamsPopupInSvcScreen = false;
+                } else if ((mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM)
+                        && (isLockOutPopupVisible() || isCameraUnavailable())) {
+                    TraceLog.log(Log.INFO, TAG, "No need to update canvas");
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_TRG_POPUP_IS_VISIBLE_OR_TRG_NOT_CONNECTED);
+                } else {
+                    drawCanvas();
+                }
+                break;
+            case CAMERA_DEACTIVATED:
+                mIsMainCameraReceivedDeactivated = true;
+                stopMainCamera();
+                break;
+            case CAMERA_STOPPED:
+                if (!mIsMainCameraReceivedDeactivated || isAllCamerasAreClosed()) {
+                    mIsMainCameraReceivedDeactivated = false;
+                    stopMainCamera();
+                }
+                break;
+            case CAMERA_STOP_CHATTERING_ACTIVATED:
+                updateAuxCamButtonVisibility();
+                if (mIsMoreCamsVisible) {
+                    TraceLog.log(Log.INFO, TAG, "Stop Chattering Activated : more-cams popup is visible");
+                    sendMoreCamsCloseButtonPressedStatusToDaemon();
+                    mCameraRvcPresenter.setIsMoreCamsPopupActive(false);
+                    mIsMoreCamsVisible = false;
+                    mMaintainMoreCamsPopupInSvcScreen = false;
+                    mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+                    mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                        public void run() {
+                            resetMoreCamsPopupView();
+                        }
+                    });
+                }
+                if ((!isCautionMessageDelayExpired())
+                        && ((mStartedCamera == MAIN_CAMERA)
+                        && (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM))) {
+                    TraceLog.log(Log.INFO, TAG, " Stop Chattering Activated : Caution message not expired");
+                    mLogUtility.info(CRF_CAUTION_MESSAGE_NOT_EXPIRED_IN_STOP_CHATTERING);
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_STOP_CHATTERING_ACTIVATED);
+                    drawCanvasMain();
+                } else {
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_STOP_CHATTERING_ACTIVATED);
+                }
+                break;
+            case CAMERA_SWINGDOORS:
+                mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_SWINGDOORS);
+                break;
+            default:
+                mLogUtility.warn(CAMERA_RVC_FRAGMENT_STATUS_NOT_HANDLED);
+                break;
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to stop main camera when Stopped status received.
+     */
+    private void stopMainCamera() {
+        mLastStartedCameraIsMain = false;
+        mNormalRvcSurfaceHandler.setIsMainCamCanvasDrawn(false);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_MORE_CAMS_VISIBLE, mIsMoreCamsVisible);
+        if (mIsMoreCamsVisible) {
+            mCameraRvcPresenter.setIsMoreCamsPopupActive(false);
+            mIsMoreCamsVisible = false;
+            mMaintainMoreCamsPopupInSvcScreen = false;
+            mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+            mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                public void run() {
+                    resetMoreCamsPopupView();
+                }
+            });
+        } else {
+            TraceLog.log(Log.INFO, TAG, "More cams popup not visible");
+        }
+
+        if (isLockOutPopupVisible()) {
+            closeLockOutPopup();
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Lock out popup not visible");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_LOCK_OUT_POPUP_NOT_VISIBLE);
+        }
+        if (mCameraType == CHMSL) {
+            mIsCargoCameraStarted = false;
+            mIsCargoCamStarted = false;
+        }
+        TraceLog.log(Log.INFO, TAG, "Is Main Camera Stop Inhibited: " + mIsMainCameraStopInhibited);
+        mLogUtility.info(CAMERA_RVC_HMI_MAIN_CAMERA_STOP_ENVIRONMENT, new Integer[]{
+            mIsMainCameraStopInhibited ? CONST_ONE : CONST_ZERO, mIsAuxCamStarted ? CONST_ONE : CONST_ZERO,
+            mIsCargoCamStarted ? CONST_ONE : CONST_ZERO, mIsAuxCam1Started ? CONST_ONE : CONST_ZERO,
+            mIsAuxCam2Started ? CONST_ONE : CONST_ZERO, mIsAuxCamStartedViaMoreCams ? CONST_ONE : CONST_ZERO,
+            mIsTrailerSvcViewStarted ? CONST_ONE : CONST_ZERO});
+
+        if (mIsMainCameraStopInhibited || (!mIsAuxCamStarted && !mIsCargoCamStarted && !mIsAuxCam1Started
+                && !mIsAuxCam2Started && !mIsAuxCamStartedViaMoreCams && !mIsTrailerSvcViewStarted)) {
+            mIsRvcActivated = false;
+            mMaintainMoreCamsPopupInSvcScreen = false;
+            mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+            mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                public void run() {
+                    resetMoreCamsPopupView();
+                }
+            });
+            mNormalRvcSurfaceHandler.setSurface(mSurface);
+            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_STOPPED);
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Inhibited main camera deactivation");
+            mIsMainCameraStopInhibited = true;
+            mLogUtility.info(CAMERA_RVC_HMI_MAIN_CAMERA_STOP_INHIBIT_STATUS_SET);
+        }
+    }
+
+    /**
+     * @brief Method to update main camera started value.
+     */
+    private void updateMainCameraStarted() {
+        if (mSurface != null && !mSurface.isValid()) {
+            mSurface = mCameraRvcPresenter.getSurface();
+        }
+        mNormalRvcSurfaceHandler.setSurface(mSurface);
+        mNormalRvcSurfaceHandler.setIsMainCamCanvasDrawn(false);
+        mStartedCamera = MAIN_CAMERA;
+        if (mCameraType != CHMSL) {
+            mIsRvcActivated = true;
+            mIsCargoCameraStarted = false;
+            mIsCargoCamStarted = false;
+            if (!isSvcOrFfcOrTrscCvpm()) {
+                mIsRvcCamStarted = true;
+            }
+        } else if (mCameraType == CHMSL) {
+            mStartedCamera = CARGO_CAMERA;
+            mIsRvcActivated = false;
+            mIsRvcCamStarted = false;
+            mIsCargoCameraStarted = true;
+            mIsCargoCamStarted = true;
+        } else {
+            TraceLog.log(Log.INFO, TAG, "camera type not handled " + mCameraType);
+        }
+        mIsAuxCamStarted = false;
+        mIsAuxCam1Started = false;
+        mIsAuxCam2Started = false;
+        mIsMainCameraStopInhibited = false;
+    }
+
+    /**
+     * @brief Method to reset visibility of more cams popup on camera deactivated
+     */
+    public void resetMoreCamsPopupView() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "resetMoreCamsPopupView");
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_RESET_MORE_CAMS_VISIBILITY);
+        mCameraRvcPresenter.setIsMoreCamsPopupActive(false);
+        if (mFavouriteButton != null) {
+            mFavouriteButton.setVisibility(View.GONE);
+        }
+        if (mVehicleButton != null) {
+            mVehicleButton.setVisibility(View.GONE);
+        }
+        if (mTrailerButton != null) {
+            mTrailerButton.setVisibility(View.GONE);
+        }
+        if (mAuxButtonMorecams != null) {
+            mAuxButtonMorecams.setVisibility(View.GONE);
+        }
+        if (mMorecamsPopup != null) {
+            mMorecamsPopup.setVisibility(View.GONE);
+        }
+        if (mMoreCamsCloseButton != null) {
+            mMoreCamsCloseButton.setVisibility(View.GONE);
+        }
+        if (mNoFavouritesText != null) {
+            mNoFavouritesText.setVisibility(View.GONE);
+        }
+        if (mMoreCamsFavoriteButtonForDisplay != null) {
+            mMoreCamsFavoriteButtonForDisplay.setVisibility(View.GONE);
+        }
+        if (mMoreCamsVehicleButtonForDisplay != null) {
+            mMoreCamsVehicleButtonForDisplay.setVisibility(View.GONE);
+        }
+        if (mMoreCamsTrailerButtonForDisplay != null) {
+            mMoreCamsTrailerButtonForDisplay.setVisibility(View.GONE);
+        }
+        if (mMoreCamsAuxButtonForDisplay != null) {
+            mMoreCamsAuxButtonForDisplay.setVisibility(View.GONE);
+        }
+        if (mMoreCamsTitleTextView != null) {
+            mMoreCamsTitleTextView.setVisibility(View.GONE);
+        }
+        if (mMoreCamsUpButton != null) {
+            mMoreCamsUpButton.setVisibility(View.GONE);
+        }
+        if (mMoreCamsDownButton != null) {
+            mMoreCamsDownButton.setVisibility(View.GONE);
+        }
+        if (mMoreCamsScrollbarView != null) {
+            mMoreCamsScrollbarView.setVisibility(View.GONE);
+        }
+        if (mMoreCamsScrollbarThumb != null) {
+            mMoreCamsScrollbarThumb.setVisibility(View.GONE);
+        }
+        if (mMoreCamsUpButtonForDisplay != null) {
+            mMoreCamsUpButtonForDisplay.setVisibility(View.GONE);
+        }
+        if (mMoreCamsDownButtonForDisplay != null) {
+            mMoreCamsDownButtonForDisplay.setVisibility(View.GONE);
+        }
+        if (mMoreCamsScrollbarViewForDisplay != null) {
+            mMoreCamsScrollbarViewForDisplay.setVisibility(View.GONE);
+        }
+        if (mMoreCamsScrollbarThumbForDisplay != null) {
+            mMoreCamsScrollbarThumbForDisplay.setVisibility(View.GONE);
+        }
+        TraceLog.log(Log.INFO, TAG, "More cams view deleted");
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to camera Stop Log.
+     */
+    private void cameraStopLog() {
+        TraceLog.log(Log.INFO, TAG, "mIsInsideOnStop: true");
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ON_STOP_TRUE);
+    }
+
+    /**
+     * @brief Method to finish camera activity.
+     */
+    public void finishCameraActivity() {
+        TraceLog.entryLog();
+        if (isAllCamerasAreClosed() == CameraConstants.ALL_CAMERAS_CLOSED) {
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_CAMERA_STATUS_IN_FINISH_CAMERA, mCameraStatus);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_AUX_CAMERA_ACTIVATION_STATUS_IN_FINISH_CAMERA,
+                    mAuxCamActivationStatus);
+            if ((getActivity() != null) && (!getActivity().isFinishing())) {
+                mIsTrailerSvcViewStarted = false;
+                if (mMorecamsPopup != null) {
+                    closeMoreCamsPopup();
+                }
+                if (isLockOutPopupVisible()) {
+                    closeLockOutPopup();
+                }
+                if (mIsMoreCamsVisible) {
+                    mCameraRvcPresenter.setIsMoreCamsPopupActive(false);
+                }
+                mCameraRvcPresenter.setIsFinishHmiSequenceStarted(true);
+                mLogUtility.info(CAMERA_RVC_HMI_APP_CLOSED);
+                TraceLog.log(Log.INFO, TAG, "Camera HMI closed");
+                getActivity().finish();
+            }
+        } else {
+            mCameraStatus = mCameraRvcPresenter.getCameraStatus();
+            mAuxCamActivationStatus = mCameraRvcPresenter.getAuxCameraActivationStatus();
+            int optionalCameraStatus = getOptionalCamersStatus();
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_MAIN_CAMERA_STOP_INHIBITED, mIsMainCameraStopInhibited);
+            if (mCameraStatus == CAMERA_ACTIVATED || mCameraStatus == CAMERA_STARTED) {
+                TraceLog.log(Log.INFO, TAG, "Camera HMI not closed, main camera is active");
+                mLogUtility.info(CAMERA_RVC_HMI_APP_NOT_CLOSED_MAIN_CAM_ACTIVATED);
+                mSurface = mCameraRvcPresenter.getSurface();
+                mNormalRvcSurfaceHandler.setSurface(mSurface);
+            } else if ((optionalCameraStatus == CAMERA_ACTIVATED_MANUALLY || optionalCameraStatus
+                   == CAMERA_STARTED || mAuxCamActivationStatus) && (!mIsMainCameraStopInhibited)) {
+                TraceLog.log(Log.INFO, TAG, "Camera HMI not closed, optional camera is active");
+                mLogUtility.info(CAMERA_RVC_HMI_APP_NOT_CLOSED_OPT_CAM_ACTIVATED, mAuxCamActivationStatus);
+                mSurface = mCameraRvcPresenter.getSurface();
+                mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+            } else {
+                TraceLog.log(Log.INFO, TAG, "Camera HMI not closed");
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to notify camera video input status.
+     * @param miss : camera video input status of camera.
+     */
+    @Override
+    public void notifyVideoInputMissing(boolean miss) {
+        TraceLog.entryLog();
+        if (!mIsInsideOnStop) {
+            int videoInputStatus = (miss) ? CONST_TWO : CONST_ONE;
+            TraceLog.log(Log.INFO, TAG, "notifyVideoInputMissing: miss value: " + miss);
+            TraceLog.log(Log.INFO, TAG, "notifyVideoInputMissing: mIsVideoInputMiss: " + mIsVideoInputMiss);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_VIDEO_MISSING_MISS_VALUE, miss);
+            if (miss != mIsVideoInputMiss) {
+                mIsBlueScreenAlreadyDraw = false;
+                mIsVideoInputMiss = miss;
+                mIsCameraUnavailable = miss;
+                TraceLog.log(Log.INFO, TAG, "notifyVideoInputMissing: miss value: " + miss);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_VIDEO_MISSING_MISS_VALUE, miss);
+                if (!mIsVideoInputMiss && mIsBlueScreenDrawn) {
+                    if (isOptCamActive() || mIsTrailerSvcViewStarted) {
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_STARTED_CAMERA, mStartedCamera);
+                        if (mHandlerInstance != null) {
+                            mHandlerInstance.removeCallbacksAndMessages(null);
+                        } else {
+                            TraceLog.log(Log.INFO, TAG, "notifyVideoInputMissing: mHandlerInstance is null");
+                        }
+                        if (mStartedCamera != CARGO_CAMERA) {
+                            drawOptCamCanvas();
+                        } else {
+                            drawCanvas();
+                        }
+                    } else {
+                        checkSvcViews();
+                        mNormalRvcSurfaceHandler.setCameraVideoStatus(videoInputStatus);
+                        mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_VIDEO_INPUT_MISSING);
+                        mIsBlueScreenDrawn = false;
+                    }
+                } else {
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_VIDEO_CAUTION_MSG_DELAY, mIsCautionMessageDelayExpired);
+                    if (isOptCamActive() || mIsTrailerSvcViewStarted) {
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_MORE_CAMS_VISIBLE, mIsMoreCamsVisible);
+                        if (mIsMoreCamsVisible) {
+                            sendMoreCamsCloseButtonPressedStatusToDaemon();
+                            mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+                            mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                                public void run() {
+                                    resetMoreCamsPopupView();
+                                }
+                            });
+                            mIsMoreCamsVisible = false;
+                            mMaintainMoreCamsPopupInSvcScreen = false;
+                        }
+                        if (mIsVideoInputMiss) {
+                            if (mStartedCamera != CARGO_CAMERA) {
+                                if (mHandlerInstance != null) {
+                                    mHandlerInstance.removeCallbacksAndMessages(null);
+                                }
+                            }
+                            drawUnavailableCautionMessage();
+                            if (mIsTrailerSvcViewStarted) {
+                                mIsOptCamDelayExpired = false;
+                            }
+                        } else {
+                            mNormalRvcOptCamSurfaceHandler.setCameraVideoStatus(videoInputStatus);
+                            mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(CAMERA_VIDEO_INPUT_MISSING);
+                        }
+                    } else {
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_MORE_CAMS_VISIBLE, mIsMoreCamsVisible);
+                        if (mIsMoreCamsVisible) {
+                            sendMoreCamsCloseButtonPressedStatusToDaemon();
+                            mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+                            mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                                public void run() {
+                                    resetMoreCamsPopupView();
+                                }
+                            });
+                            mIsMoreCamsVisible = false;
+                            mMaintainMoreCamsPopupInSvcScreen = false;
+                        }
+                        if (isLockOutPopupVisible()) {
+                            closeLockOutPopup();
+                        }
+                        if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                            checkSvcViews();
+                            if (mHandlerInstance != null) {
+                                mHandlerInstance.removeCallbacksAndMessages(null);
+                            }
+                            mNormalRvcSurfaceHandler.setIsMainCamCanvasDrawn(false);
+                        }
+                        if (mIsVideoInputMiss) {
+                            drawUnavailableCautionMessage();
+                        } else {
+                            mNormalRvcSurfaceHandler.setCameraVideoStatus(videoInputStatus);
+                            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_VIDEO_INPUT_MISSING);
+                        }
+                    }
+                }
+            }
+        } else {
+            cameraStopLog();
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check if optional camera is active.
+     * @return boolean: optional camera active status.
+     */
+    private boolean isOptCamActive() {
+        boolean isOptCamActive = false;
+        TraceLog.log(Log.INFO, TAG, "mStartedCamera " + mStartedCamera);
+        if ((mStartedCamera == AUX_CAMERA_1 || mStartedCamera == AUX_CAMERA_2
+                || (mStartedCamera == CARGO_CAMERA && !mIsRvcCamStarted && mCameraType != CHMSL))) {
+            isOptCamActive = true;
+        }
+        TraceLog.log(Log.INFO, TAG, "isOptCamActive(): " + isOptCamActive);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_OPT_CAM_ACTIVE, isOptCamActive);
+        return isOptCamActive;
+    }
+
+    /**
+     * @param isHatchOpened : hatch open status of vehicle.
+     * @brief Method to notify hatch open status.
+     */
+    @Override
+    public void notifyHatchStatusChanged(boolean isHatchOpened) {
+        TraceLog.entryLog();
+
+        if (!mIsMoreCamsVisible) {
+            if (!mIsInsideOnStop) {
+                mNormalRvcSurfaceHandler.setHatchInputStatus(isHatchOpened);
+                if (!isCamUnavailable() && checkCautionMessageDelayExpired()
+                        && (mCameraType != REAR_VIEW_CAMERA_ANALOG) && !isLockOutPopupVisible()) {
+                    if (mHandlerInstance != null) {
+                        mHandlerInstance.removeCallbacksAndMessages(null);
+                    }
+                    mIsCameraNotInPositionDelayExpired = false;
+                    TraceLog.log(Log.INFO, TAG, "CAMERA_RVC_FRAGMENT_NOTIFY_HATCH_STATUS_VALUE" + isHatchOpened);
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_HATCH_STATUS_VALUE, isHatchOpened);
+                    if (!isOptCamActive() && !mIsTrailerSvcViewStarted && !isChmslMainCamera()) {
+                        mNormalRvcSurfaceHandler.setHatchInputStatus(isHatchOpened);
+                        TraceLog.log(Log.INFO, TAG, "CAMERA_RVC_FRAGMENT_NOTIFY_HATCH_STATUS_VALUE_INSIDE"
+                                + isHatchOpened);
+                        mNormalRvcSurfaceHandler.sendEmptyMessage(HATCH_STATUS_CHANGED);
+                    } else {
+                        TraceLog.log(Log.INFO, TAG, "ELSE : Hatch value" + isHatchOpened
+                                + " " + isOptCamActive() + " " + mIsTrailerSvcViewStarted + " " + isChmslMainCamera());
+                    }
+
+                } else {
+                    TraceLog.log(Log.INFO, TAG, "CAMERA_RVC_ELSE_CONDITION : status"
+                            + mSvcDisplayView + " " + mCameraType + " " + mIsCautionMessageDelayExpired);
+                }
+                // CACDF-148619 : Work around fix for closing more cams popup on changing hatch status
+                if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                    if (mIsMoreCamsVisible) {
+                        initializeAndActivateMoreCamsPopup();
+                    }
+                } else {
+                    cameraStopLog();
+                }
+            } else {
+                TraceLog.log(Log.INFO, TAG, "notifyHatchStatusChanged: more-cams popup is open");
+            }
+            TraceLog.exitLog();
+        }
+    }
+
+
+    /**@brief Method to check if the CHMSL is the main camera
+     * @return boolean : returns true if CHMSL is the main camera.
+     */
+    private boolean isChmslMainCamera() {
+        boolean status = false;
+        if (mStartedCamera == CARGO_CAMERA && !mIsRvcCamStarted && mCameraType == CHMSL) {
+            status = true;
+        }
+        TraceLog.log(Log.INFO, TAG, "isChmslMainCamera(): " + status);
+        return status;
+    }
+
+    /**
+     * @brief Method to notify zoom button status.
+     * @param state : zoom button status.
+     */
+    @Override
+    public void notifyZoomButtonStatusUpdate(int state) {
+        TraceLog.entryLog();
+        if (!mIsInsideOnStop && !isOptCamActive() && !mIsTrailerSvcViewStarted) {
+            mZoomState = state;
+            TraceLog.log(Log.INFO, TAG, "notifyZoomButtonStatusUpdate state: " + state);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_ZOOM_BUTTON_STATE, state);
+            activateZoomButton();
+            mNormalRvcSurfaceHandler.sendEmptyMessage(CANVAS_ZOOM_BUTTON_DRAW);
+        } else {
+            cameraStopLog();
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to notify on Role Changed.
+     */
+    @Override
+    public void onRoleChanged() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "On Role changed in Hmi");
+        activateZoomButton();
+        activateTouchCoordinates();
+        mIsRoleChanged = true;
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to notify onParkInfo
+     * @param parkInfo : value of park info
+     */
+    @Override
+    public void onParkInfo(byte[] parkInfo) {
+        TraceLog.entryLog();
+        mAlertChr = convertByteToInt(parkInfo[0]);
+        mAlertlhr = convertByteToInt(parkInfo[1]);
+        mAlertrhr = convertByteToInt(parkInfo[2]);
+        mActive = convertByteToInt(parkInfo[3]);
+        displayParkAssistGraphics();
+        TraceLog.exitLog();
+    }
+
+    private void displayParkAssistGraphics() {
+        if (ScreenResolution.getInstance(getContext()).getScreenSize()
+                == CommonControlConstants.ScreenSize.TEN_POINT_ONE_P && mVehicleModel == TORO) {
+            if (mActive == PARK_SENSE_ACTIVE) {
+                TraceLog.log(Log.INFO, TAG, "Park sense activation in Hmi : Active");
+                mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_SHOW_PARK_SENSE);
+            } else if (mActive == PARK_SENSE_DEACTIVATED) {
+                TraceLog.log(Log.INFO, TAG, "Park sense activation in Hmi : Deactivated");
+                mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_HIDE_PARK_SENSE);
+            } else {
+                TraceLog.log(Log.INFO, TAG, "Park sense activation value not handled");
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to convert byte to int
+     */
+    private int convertByteToInt(Byte parkInfo) {
+        return parkInfo.intValue();
+    }
+
+    /**
+     * @brief Method to notify psmStatus
+     * @param statusPam : value of psm
+     */
+    @Override
+    public void onStatusPam(byte[] statusPam) {
+        TraceLog.entryLog();
+        mPamSystemSts = convertByteToInt(statusPam[2]);
+        mRearSensorSts = convertByteToInt(statusPam[3]);
+        displayParkAssistGraphics();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * Method to notify optional camera status.
+     * @param status : camera status
+     * @param camera : camera type
+     */
+    @Override
+    public void notifyOptionalCamStatus(int status, int camera) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "notifyOptCamStatus: status " + status + "camera " + camera);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_OPT_CAM_STATUS, status);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_OPT_CAM_CAMTYPE, camera);
+        if (!mIsInsideOnStop || status == CAMERA_STARTED) {
+            mCamera = camera;
+            if (camera == CAMERA_OPTION_MAIN) {
+                mCameraStatus = status;
+                updateMainCamSurface();
+            } else {
+                switch (status) {
+                    case CAMERA_BLOCKED:
+                        handleCameraBlockedStatus();
+                        break;
+                    case CAMERA_UNAVAILABLE:
+                        mIsCameraUnavailable = true;
+                        mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+                        mNormalRvcOptCamSurfaceHandler.setIsOptCamCanvasDrawn(false);
+                        drawUnavailableCautionMessage();
+                        break;
+                    case CAMERA_ACTIVATED_MANUALLY:
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_OPT_CAM_AUX,
+                                new Integer[]{mCameraType, mStartAux1, mStartAux2, mStartChmsl});
+                        mAuxCamActivationStatus = mCameraRvcPresenter.getAuxCameraActivationStatus();
+                        mLogUtility.info(CRF_NOTIFY_OPT_CAM_ACTIVATE_MANUALLY_AUX_ACTIVATION_STATUS,
+                                mAuxCamActivationStatus);
+                        mLogUtility.info(CRF_NOTIFY_OPT_CAM_ACTIVATE_MANUALLY_CAUTION_MSG_DELAY_EXPIRED,
+                                mIsCautionMessageDelayExpired);
+
+                        /**
+                         *  Condition to check the aux camera activation via notification
+                         */
+                        if (camera == AUX_CAMERA && mAuxCamActivationStatus && !mIsCautionMessageDelayExpired) {
+                            if (mHandlerInstance != null) {
+                                mHandlerInstance.removeCallbacksAndMessages(null);
+                            }
+                        }
+                        setStartedCamera();
+                        if (camera == mStartTrailer) {
+                            mIsTrailerSvcViewStarted = true;
+                        } else {
+                            mIsTrailerSvcViewStarted = false;
+                        }
+                        break;
+                    case CAMERA_STARTED:
+                        mLastStartedCameraIsMain = false;
+                        if (mCamera == mStartAux1 || mCamera == mStartAux2) {
+                            if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                                mapLaunchMode();
+                                updateAuxCamStartStatus();
+                            }
+                        }
+                        if (camera == mStartTrailer) {
+                            mIsTrailerSvcViewStarted = true;
+                        } else {
+                            mIsTrailerSvcViewStarted = false;
+                        }
+                        setStartedCamera();
+                        mIsStartCameraApiCalled = false;
+                        mIsNeedToStopCameraInOnStop = false;
+                        mMaintainMoreCamsPopupInSvcScreen = false;
+                        mNormalRvcOptCamSurfaceHandler.setSurface(mSurface);
+                        mNormalRvcOptCamSurfaceHandler.setIsOptCamCanvasDrawn(false);
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_OPTIONAL_STATUS_STARTED_CAMERA, mStartedCamera);
+                        setLaunchModeUpdate();
+                        if (mStartedCamera != CARGO_CAMERA) {
+                            drawOptCamCanvas();
+                        } else {
+                            drawCanvas();
+                        }
+                        break;
+                    case CAMERA_DEACTIVATED:
+                        mIsDeativatedReceived = true;
+                        mNormalRvcOptCamSurfaceHandler.setIsOptCamCanvasDrawn(false);
+                        TraceLog.log(Log.INFO, TAG, "Optional camera deactivated,"
+                                + "mIsTrailerSvcViewStarted: " + mIsTrailerSvcViewStarted
+                                + "mIsMoreCamsVisible: " + mIsMoreCamsVisible);
+                        if (mIsTrailerSvcViewStarted && mIsMoreCamsVisible && mIsRvcActivated) {
+                            mMaintainMoreCamsPopupInSvcScreen = true;
+                        }
+                        resetCameras();
+                        mIsAuxCamStartedViaMoreCams = false;
+                        TraceLog.log(Log.INFO, TAG, "mIsAuxCamStarted: " + mIsAuxCamStarted
+                                + " mIsCargoCamStarted: " + mIsCargoCamStarted
+                                + " mIsAuxCam1Started: " + mIsAuxCam1Started
+                                + " mIsAuxCam2Started: " + mIsAuxCam2Started);
+                        TraceLog.log(Log.INFO, TAG, "mIsRvcActivated: " + mIsRvcActivated);
+                        if (!mIsAuxCamStarted && !mIsCargoCamStarted && !mIsAuxCam1Started
+                                && !mIsAuxCam2Started && !mIsRvcActivated) {
+                            mNormalRvcSurfaceHandler.setSurface(mSurface);
+                            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_STOPPED);
+
+                        } else {
+                            if (!mLastStartedCameraIsMain) {
+                                //CACDF-169676 Work around to stop camera activity if all camera view is closed.
+                                if (isAllCamerasAreClosed()) {
+                                    mHandlerInstance.post(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            releaseSurface();
+                                            finishCameraActivity();
+                                        }
+                                    });
+                                }
+                                mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(CAMERA_STOPPED);
+                            }
+                        }
+                        break;
+                    case CAMERA_STOPPED:
+                        TraceLog.log(Log.INFO, TAG, "Camera Stopped - "
+                                + "mIsDeativatedReceived : " + mIsDeativatedReceived);
+                        if (!mIsDeativatedReceived) {
+                            stopOptionalCamera();
+                        }
+                        break;
+                    case CAMERA_STOP_CHATTERING_ACTIVATED:
+                        if (mIsMoreCamsVisible) {
+                            TraceLog.log(Log.INFO, TAG, "Stop Chattering Activated for optional camera:"
+                                    + " more-cams popup is visible");
+                            sendMoreCamsCloseButtonPressedStatusToDaemon();
+                            mCameraRvcPresenter.setIsMoreCamsPopupActive(false);
+                            mIsMoreCamsVisible = false;
+                            mMaintainMoreCamsPopupInSvcScreen = false;
+                            mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+                            mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                                public void run() {
+                                    resetMoreCamsPopupView();
+                                }
+                            });
+                            mAction = new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (mStartedCamera == TRAILER_SURROUND_VIEW_CAM
+                                            || ((mCameraType == SURROUND_VIEW_CAMERA
+                                            || mCameraType == TRSC_CVPM) && mCamera != AUX_CAMERA)) {
+                                        mIsOptCamDelayExpired = true;
+                                        mNormalRvcOptCamSurfaceHandler
+                                                .sendEmptyMessage(DRAW_CANVAS_AFTER_CAUTION_MSG_DELAY);
+                                    }
+                                }
+                            };
+                            mHandlerInstance.postDelayed(mAction, HANDLER_DELAY);
+                        }
+                        mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(CAMERA_STOP_CHATTERING_ACTIVATED);
+                        break;
+                    default:
+                        mLogUtility.warn(CAMERA_RVC_FRAGMENT_STATUS_NOT_HANDLED);
+                        break;
+                }
+            }
+        } else {
+            cameraStopLog();
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to set launch mode.
+     */
+    private void setLaunchModeUpdate() {
+        TraceLog.entryLog();
+        int mLaunchMode = 0;
+        if (mStartedCamera == CARGO_CAMERA) {
+            mLaunchMode = CARGO_CAMERA;
+        } else if (mStartedCamera == AUX_CAMERA_1) {
+            mLaunchMode = AUX_CAMERA_1;
+        } else if (mStartedCamera == AUX_CAMERA_2) {
+            mLaunchMode = AUX_CAMERA_2;
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Undefined mStartedCamera");
+        }
+        if (mLaunchMode != 0) {
+            mCameraRvcPresenter.setCameraLaunchMode(mLaunchMode);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to handle camera blocked start.
+     */
+    private void handleCameraBlockedStatus() {
+        //CACDF-174613 New Camera Status "CAMERA_BLOCKED" is handled in this method.
+        //When Blocked status is received the started value of optional cameras are resetted to previous.
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "handleCameraBlockedStatus() mButtonId " + mButtonId);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_HANDLE_CAM_BLOCKED_STATUS, mButtonId);
+        mIsStartCameraApiCalled = false;
+        if (mButtonId == R.id.button_cargo) {
+            TraceLog.log(Log.INFO, TAG, "handleCameraBlockedStatus() mIsAuxCamStarted " + mIsAuxCamStarted);
+            if (mStartedCamera == AUX_CAMERA_1 || mStartedCamera == AUX_CAMERA_2) {
+                mIsAuxCamStarted = true;
+            }
+            mIsCargoCamStarted = false;
+            if (!(isDigitalChmslCameraAvailable() || mCameraType == CHMSL)) {
+                mNormalRvcOptCamSurfaceHandler.setCameraType(mPreviousCameraType);
+                mNormalRvcOptCamSurfaceHandler
+                        .setCameraStopChattingActivated(mPreviousCameraStopChattingActivatedStatus);
+                mNormalRvcOptCamSurfaceHandler.setActivationMode(mPreviousActivationMode);
+            }
+        }
+        if (mButtonId == R.id.button_backup) {
+            mIsRvcActivated = false;
+        }
+        if (mButtonId == R.id.button_aux_one) {
+            mIsAuxCam1Started = false;
+            mAuxType = mStartAux2;
+            resetStartAuxCamera();
+        }
+        if (mButtonId == R.id.button_aux_two) {
+            mIsAuxCam2Started = false;
+            mAuxType = mStartAux1;
+            resetStartAuxCamera();
+        }
+        if ((mButtonId == R.id.button_aux) || (mButtonId == R.id.button_auxCvAdas)) {
+            mIsAuxCamStarted = false;
+            if (mStartedCamera == CARGO_CAMERA) {
+                mIsCargoCamStarted = true;
+            }
+            mAuxType = CONST_ZERO;
+            resetStartAuxCamera();
+        }
+        if (isAllCamerasAreClosed()) {
+            mHandlerInstance.post(new Runnable() {
+                @Override
+                public void run() {
+                    releaseSurface();
+                    finishCameraActivity();
+                }
+            });
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to rest aux camera type.
+     */
+    private void resetStartAuxCamera() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "resetStartAuxCamera");
+        mNormalRvcOptCamSurfaceHandler.setCameraType(mPreviousCameraType);
+        TraceLog.exitLog();
+    }
+
+    /**
+     *  @breif Method to stop optional camera when CAMERA_STOPPED status is received without CAMERA_DEACTIVATED
+     */
+    private void stopOptionalCamera() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_STOP_OPTIONAL_CAMERA);
+        mNormalRvcOptCamSurfaceHandler.setIsOptCamCanvasDrawn(false);
+        TraceLog.log(Log.INFO, TAG, "Optional camera deactivated,"
+                + "mIsTrailerSvcViewStarted: " + mIsTrailerSvcViewStarted
+                + "mIsMoreCamsVisible: " + mIsMoreCamsVisible);
+        if (mIsTrailerSvcViewStarted && mIsMoreCamsVisible && mIsRvcActivated) {
+            mMaintainMoreCamsPopupInSvcScreen = true;
+        }
+        resetCameras();
+        mIsAuxCamStartedViaMoreCams = false;
+        TraceLog.log(Log.INFO, TAG, "mIsRvcActivated: " + mIsRvcActivated);
+        if (!mIsAuxCamStarted && !mIsCargoCamStarted && !mIsAuxCam1Started
+                && !mIsAuxCam2Started && !mIsRvcActivated) {
+            mNormalRvcSurfaceHandler.setSurface(mSurface);
+            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_STOPPED);
+        } else {
+            mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(CAMERA_STOPPED);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to set started camera values for AUX camera
+     */
+    private void updateAuxCamStartStatus() {
+        TraceLog.entryLog();
+        if (mCamera == mStartAux1) {
+            mIsAuxCam1Started = true;
+            mAuxType = mStartAux1;
+        } else if (mCamera == mStartAux2) {
+            mIsAuxCam2Started = true;
+            mAuxType = mStartAux2;
+        } else {
+            TraceLog.log(Log.INFO, TAG, "AUX cam not started");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to set started camera values
+     */
+    private void setStartedCamera() {
+        if (mCamera == mStartAux1 || mCamera == mStartAux2) {
+            mIsAuxCamStarted = true;
+            mNormalRvcOptCamSurfaceHandler.setCameraType(AUX_CAMERA);
+            if (mCamera == mStartAux1) {
+                setCameraValues(AUX_CAMERA_1, false, false);
+            } else {
+                setCameraValues(AUX_CAMERA_2, false, false);
+            }
+        } else {
+            if (mCamera == mStartChmsl) {
+                mIsCargoCamStarted = true;
+                mNormalRvcOptCamSurfaceHandler.setCameraStopChattingActivated(false);
+                mNormalRvcOptCamSurfaceHandler.setCameraType(CARGO_CAMERA);
+                setCameraValues(CARGO_CAMERA, false, true);
+            } else if (mCamera == mStartTrailer) {
+                mNormalRvcOptCamSurfaceHandler.setCameraType(TRAILER_SURROUND_CAMERA);
+                setCameraValues(TRAILER_SURROUND_CAMERA, false, false);
+            } else {
+                TraceLog.log(Log.INFO, TAG, "condition not handled");
+            }
+        }
+    }
+
+    /**
+     * Method to notify trailer camera status.
+     * @param info : camera status
+     * @param view : camera type
+     */
+    @Override
+    public void notifyTrailerCamStatus(int info, int view) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "notifyTrailerCamStatus:info: " + info
+                + " : view :" + view);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_TRIALER_VIEW_CHANGE, new Integer[]{info, view});
+        boolean status = (info == CONST_ONE);
+        if (status != mIsTrailerSvcSettingsProgrammed) {
+            mIsTrailerSvcSettingsProgrammed = status;
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_TRAILER_VIEW_CHANGE_SVC_PROGRAMMED,
+                    "mIsTrailerSvcSettingsProgrammed: " + mIsTrailerSvcSettingsProgrammed);
+            if (mIsMoreCamsVisible && mIsTrailerSvcViewStarted && mIsVideoInputMiss) {
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_CHANGED_VIDEO_INPUT_STATUS);
+                mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+                mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                    public void run() {
+                        resetMoreCamsPopupView();
+                    }
+                });
+                mIsMoreCamsVisible = false;
+            } else {
+                if (mIsMoreCamsVisible) {
+                    mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_TRAILER_SVC_CONNECTED);
+                } else {
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_NOT_SEND,
+                            "notifyTrailerCamStatus() mIsMoreCamsVisible: false");
+                }
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "notifyTrailerSvcConnectionStatus is not changed");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * Method to notify more cam popup activated or not.
+     * @param status : more camera status
+     * @param camera : camera type
+     */
+    @Override
+    public void notifyMoreCamPopupActivated(final int status, int camera) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "notifyMoreCamPopupActivated:status: " + status
+                + " : camera :" + camera);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_MORE_CAM_STS_CHANGE,
+                new Integer[]{status, camera});
+        if (status == MORE_CAMS_ACTIVATED_FOR_SVC
+                || status == MORE_CAMS_ACTIVATED_FOR_TRSC_CVPM_AND_TRSC_IS_ACTIVE
+                || status == MORE_CAMS_ACTIVATED_FOR_TRSC_CVPM_AND_TRSC_IS_NOT_ACTIVE) {
+
+            if (status == MORE_CAMS_ACTIVATED_FOR_TRSC_CVPM_AND_TRSC_IS_ACTIVE
+                    || status == MORE_CAMS_ACTIVATED_FOR_TRSC_CVPM_AND_TRSC_IS_NOT_ACTIVE) {
+                if (mCameraType == TRSC_CVPM) {
+                    mGrayOutVehicleTabWhenTrscStatusActive = true;
+                } else {
+                    if (status == MORE_CAMS_ACTIVATED_FOR_TRSC_CVPM_AND_TRSC_IS_NOT_ACTIVE) {
+                        mGrayOutVehicleTabWhenTrscStatusActive = false;
+                    }
+                }
+            } else {
+                mGrayOutVehicleTabWhenTrscStatusActive = false;
+            }
+
+            if (isLockOutPopupVisible()) {
+                closeLockOutPopup();
+                mIsShowLockOutPopup = false;
+            }
+
+            mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+            mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                public void run() {
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_MORECAM_HANDLER, mIsSurroundViewCamAvailable);
+                    if (mIsSurroundViewCamAvailable) {
+                        if (mCurrentCameraList != null) {
+                            addMoreCamButtonData(mLatestMoreCamsCategory);
+                            initMoreCamsPopupComponents();
+                        } else {
+                            TraceLog.log(Log.WARN, TAG, "MoreCamButtonList is null");
+                        }
+                        if (!isAllCamerasAreClosed()) {
+                            showMoreCamsPopup();
+                        }
+                    }
+                }
+            });
+        } else {
+            TraceLog.log(Log.INFO, TAG, "notifyMoreCamPopupActivated:status not pressed");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief TrailerSVC connections status callback for normal rvc.
+     * @param status : TrailerSVC connection status
+     */
+    @Override
+    public void notifyTrailerSvcConnectionStatus(boolean status) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "notifyTrailerSvcConnectionStatus current: "
+                + mIsTrailerSvcConnected + " new : " + status);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_CHANGED_FROM_NCD, status);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_LAST_TRAILER_CONNECTION_STATUS, mIsTrailerSvcConnected);
+        if (status != mIsTrailerSvcConnected) {
+            mIsTrailerSvcConnected = status;
+            if (mIsMoreCamsVisible && mIsTrailerSvcViewStarted && mIsVideoInputMiss) {
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_CHANGED_VIDEO_INPUT_STATUS);
+                mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+                mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                    public void run() {
+                        resetMoreCamsPopupView();
+                    }
+                });
+                mIsMoreCamsVisible = false;
+            } else {
+                if (mIsMoreCamsVisible) {
+                    mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_TRAILER_SVC_CONNECTED);
+                } else {
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_NOT_SEND,
+                            "notifyTrailerSvcConnectionStatus() mIsMoreCamsVisible: false");
+                }
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "notifyTrailerSvcConnectionStatus is not changed");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to notify the camera icon status for More Cams
+     * @param iconGroup  : camera icon group
+     * @param status    : camera icon status
+     */
+    @Override
+    public void notifyCameraIconStatus(int iconGroup, boolean status) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "notifyCameraIcon Status icon - " + iconGroup + " status - " + status);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_ICON_STATUS_GROUP, iconGroup);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_NOTIFY_ICON_STATUS, status);
+        switch (iconGroup) {
+            case ALL_ICONS:
+                mIsGrayOutAllIconsMoreCams = status;
+                mIsGrayOutRvcIconsMorecams = status;
+                mIsGrayOutSvcIconsMorecams = status;
+                mIsGrayOutSvcSubIconsMorecams = status;
+                break;
+            case RVC_ICON:
+                mIsGrayOutRvcIconsMorecams = status;
+                break;
+            case SVC_ICON:
+                mIsGrayOutSvcIconsMorecams = status;
+                break;
+            case SVC_SUB_ICONS :
+                mIsGrayOutSvcSubIconsMorecams = status;
+                break;
+            default:
+                TraceLog.log(Log.INFO, TAG, "notifyCameraIconStatus not handled: ");
+                break;
+        }
+        if (mIsMoreCamsVisible) {
+            mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+            mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                @Override
+                public void run() {
+                    addMoreCamButtonData(mLatestMoreCamsCategory);
+                    if (mMoreCamsTouchAdapter != null) {
+                        mMoreCamsTouchAdapter.notifyDataSetChanged();
+                    }
+                    mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_REFRESH_RECYCLER_ON_SCROLL);
+                }
+            });
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief TRG lock out status changed.
+     * @param status : TRG lock out status
+     */
+    @Override
+    public void notifyLockOutPopupStatusChange(boolean status) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "notifyLockOutPopupStatusChange status: "
+                + status + " mCameraStatus " + mCameraStatus);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_LOCK_OUT_POPUP_STATUS_CHANGED,
+                "LockOutPopupStatus: " + status + " mCameraStatus " + mCameraStatus);
+        mTrgPopupStatus = status;
+
+        if (status) {
+            if (!isCameraUnavailable()) {
+                if (!isLockOutPopupVisible() && (mCameraStatus == CAMERA_ACTIVATED
+                        || mCameraStatus == CAMERA_STARTED
+                        || mCameraStatus == CAMERA_STOP_CHATTERING_ACTIVATED)) {
+                    setMoreCamsVisible(false);
+                    setLockOutPopupVisibility(true);
+                    mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(SHOW_LOCK_OUT_POPUP);
+                } else {
+                    TraceLog.log(Log.INFO, TAG, "LockOutPopup is not drawn.");
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_LOCK_OUT_POPUP_NOT_DRAWN);
+                }
+            } else {
+                TraceLog.log(Log.INFO, TAG, "camera unavailable");
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_LOCK_OUT_CAMERA_UNAVAILABLE);
+            }
+        } else {
+            closeLockOutPopup();
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to notify display view  status.
+     * @param view : current svc display view.
+     */
+    @Override
+    public void onDisplayViewChanged(int view) {
+        TraceLog.entryLog();
+        mSvcDisplayView = view;
+        TraceLog.log(Log.INFO, TAG, "on Display view changed" + view);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_DISPLAY_STATUS_CHANGED, mSvcDisplayView);
+        if (mStartedCamera != TRAILER_SURROUND_CAMERA) {
+            mNormalRvcSurfaceHandler.setDisplayView(mSvcDisplayView);
+            checkSvcViews();
+            if (mIsCautionMessageDelayExpired && !mIsCameraNotInPositionDelayExpired) {
+                if (mHandlerInstance != null) {
+                    mHandlerInstance.removeCallbacksAndMessages(null);
+                }
+                mAuxCamActivationStatus = mCameraRvcPresenter.getAuxCameraActivationStatus();
+                if ((!mAuxCamActivationStatus) && (mStartedCamera != AUX_CAMERA_1 && mStartedCamera != AUX_CAMERA_2)) {
+                    TraceLog.log(Log.WARN, TAG, "onDisplayViewChanged mAuxCamActivationStatus is false");
+                    mNormalRvcSurfaceHandler.sendEmptyMessage(DRAW_CANVAS_AFTER_CAUTION_MSG_DELAY);
+                }
+            } else {
+                TraceLog.log(Log.INFO, TAG, "onDisplayViewChanged delay expired" + view);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_DISPLAY_STATUS_CHANGED_DELAY_EXPIRED,
+                        mIsCameraNotInPositionDelayExpired);
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "on Display view changed else condition");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief TrailerSVC connections status callback for normal rvc.
+     */
+    public void handleTrailerSvcConnectionStatusChange() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "handleTrailerSvcConnectionStatusChange");
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_LATEST_MORE_CAMS_CATEGORY, mLatestMoreCamsCategory);
+        if (mLatestMoreCamsCategory == TRAILER_CAMERA_LIST || mLatestMoreCamsCategory == FAVOURITE_CAMERA_LIST) {
+            TraceLog.log(Log.INFO, TAG, "TrailerSVC connection Status Changed");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_TRAILER_CONNECTION_STATUS_CHANGED, mIsTrailerSvcConnected);
+            if (mLatestMoreCamsCategory == TRAILER_CAMERA_LIST) {
+                mCurrentCameraList = getTrailerCameraList();
+            } else if (mLatestMoreCamsCategory == FAVOURITE_CAMERA_LIST) {
+                mCurrentCameraList = getFavouriteCameraList();
+            } else {
+                TraceLog.log(Log.INFO, TAG, "Invalid category");
+            }
+
+            if (mCurrentCameraList != null) {
+                if (mLatestMoreCamsCategory == TRAILER_CAMERA_LIST) {
+                    addMoreCamButtonData(mLatestMoreCamsCategory);
+                    mCameraTypeTitleString = CameraUtils.getStringResource(requireContext(),
+                            hmi.common.resources.R.string.camera_more_cam_trailer_cam);
+                } else if (mLatestMoreCamsCategory == FAVOURITE_CAMERA_LIST) {
+                    addMoreCamButtonData(mLatestMoreCamsCategory);
+                    updateFavoriteTextVisibility(FAVOURITE_CAMERA_LIST);
+                    mCameraTypeTitleString = CameraUtils.getStringResource(requireContext(),
+                            hmi.common.resources.R.string.camera_more_cam_favourite_cameras);
+                } else {
+                    TraceLog.log(Log.INFO, TAG, "Invalid category");
+                }
+                updateMoreCamsPopupAdapters();
+                mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+                mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_REFRESH_RECYCLER_ON_SCROLL);
+            } else {
+                TraceLog.log(Log.INFO, TAG, "TrailerSVC connection Status Not Changed");
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "TrailerSVC connection Status Not Changed");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to initialize and activate more cams popup components
+     */
+    private void initializeAndActivateMoreCamsPopup() {
+        TraceLog.entryLog();
+        mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+        mShowHideMoreCamsPopupHandler.post(new Runnable() {
+            public void run() {
+                if (mIsSurroundViewCamAvailable) {
+                    if (mCurrentCameraList != null) {
+                        addMoreCamButtonData(mLatestMoreCamsCategory);
+                    } else {
+                        TraceLog.log(Log.INFO, TAG, "MoreCamButtonList is null");
+                    }
+                    initMoreCamsPopupComponents();
+                    addMoreCamsTouchListeners();
+                    showMoreCamsPopup();
+                }
+            }
+        });
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to show more cams popup
+     */
+    private void showMoreCamsPopup() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_SHOW_MORECAM);
+        if (mMorecamsPopup != null) {
+            mMorecamsPopup.setVisibility(View.VISIBLE);
+            setTouchCoords(false, 0, 0);
+            mIsMoreCamsVisible = true;
+            mCameraRvcPresenter.setIsMoreCamsPopupActive(true);
+            mIsMoreCamPopupScrollingStarted = false;
+            mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+            if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                if (mIsTrailerSvcViewStarted) {
+                    if (!mIsOptCamDelayExpired) {
+                        mIsCautionMessageNotCompleted = true;
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_NOT_COMPLETED_FOR_TRAILER);
+                        TraceLog.log("caution message delay not expired for trailer");
+                    } else {
+                        mIsCautionMessageNotCompleted = false;
+                    }
+                } else {
+                    if (!mIsCautionMessageDelayExpired) {
+                        mIsCautionMessageNotCompleted = true;
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_NOT_COMPLETED_FOR_SVC);
+                        TraceLog.log("caution message delay not expired for svc");
+                    } else {
+                        mIsCautionMessageNotCompleted = false;
+                    }
+                }
+            }
+            mNormalRvcOptCamSurfaceHandler.setMoreCamPopupDisplayed(true);
+            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_REFRESH_RECYCLER);
+            if (mHandlerInstance != null) {
+                mHandlerInstance.removeCallbacksAndMessages(null);
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "mMorecamsPopup is null");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to reset the camera clicked values.
+     */
+    private void resetCameras() {
+        TraceLog.entryLog();
+        if (mCamera == mStartChmsl) {
+            mIsCargoCamStarted = false;
+        } else if (mCamera == mStartAux1) {
+            mIsAuxCam1Started = false;
+        } else if (mCamera == mStartAux2) {
+            mIsAuxCam2Started = false;
+        } else {
+            TraceLog.log(Log.INFO, TAG, "Reset camera type not handled : " + mCamera);
+        }
+        if (mAuxType == mCamera) {
+            mIsAuxCamStarted = false;
+        }
+        if (mCamera == mStartTrailer) {
+            mIsTrailerSvcViewStarted = false;
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to draw optional camera text and button on the canvas of the surface.
+     */
+    private void drawOptCamCanvas() {
+        TraceLog.entryLog();
+        getVideoInputStatus();
+        if (!isCamUnavailable()) {
+            mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(CAMERA_STARTED);
+            mAction = new Runnable() {
+                @Override
+                public void run() {
+                    if ((mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM)
+                            && (mStartedCamera == AUX_CAMERA_1 || mStartedCamera == AUX_CAMERA_2)) {
+                        mIsOptCamDelayExpired = false;
+                    } else {
+                        mIsOptCamDelayExpired = true;
+                    }
+                    if (mStartedCamera != AUX_CAMERA_1 && mStartedCamera != AUX_CAMERA_2
+                            && mStartedCamera != MAIN_CAMERA) {
+                        mNormalRvcOptCamSurfaceHandler.sendEmptyMessage(DRAW_CANVAS_AFTER_CAUTION_MSG_DELAY);
+                    }
+                }
+            };
+            mHandlerInstance.postDelayed(mAction, HANDLER_DELAY);
+        } else {
+            drawUnavailableCautionMessage();
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to show lock out popup
+     * @param canvas : camera canvas
+     */
+    public void showLockOutPopup(Canvas canvas) {
+        TraceLog.entryLog();
+        if (mHandlerInstance != null) {
+            mHandlerInstance.removeCallbacksAndMessages(null);
+        }
+        mIsLockOutPopupTimeout = false;
+        resetMoreCamsPopupView();
+        initPopupView(canvas);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_SHOW_LOCK_OUT_POPUP);
+        initPopupTouch();
+        showLockOutPopupComponents();
+        if (mShowHideLockOutPopupHandler != null) {
+            mShowHideLockOutPopupHandler.removeCallbacksAndMessages(null);
+            mShowHideLockOutPopupHandler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_SHOW_LOCK_OUT_POPUP_HANDLER);
+                    closeLockOutPopup();
+                }
+            }, HANDLER_DELAY);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to close lock out popup
+     */
+    public void closeLockOutPopup() {
+        TraceLog.entryLog();
+        if (mIsShowLockOutPopup) {
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_CLOSE_LOCK_OUT_POPUP);
+            mTrgViewCautionMessageStatus = checkCautionMessageDelayExpired();
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_CLOSE_LOCK_OUT_POPUP_TRG_CAUTION_MESSAGE_STATUS,
+                    mTrgViewCautionMessageStatus);
+            mIsLockOutPopupTimeout = true;
+            if (mShowHideLockOutPopupComponentsHandler != null) {
+                mShowHideLockOutPopupComponentsHandler.removeCallbacksAndMessages(null);
+                mShowHideLockOutPopupComponentsHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        hideLockOutPopupComponents();
+                    }
+                });
+            }
+            if (mShowHideLockOutPopupHandler != null) {
+                mShowHideLockOutPopupHandler.removeCallbacksAndMessages(null);
+            }
+            mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+            mNormalRvcSurfaceHandler.sendEmptyMessage(CLOSE_LOCK_OUT_POPUP);
+            mTrgPopupStatus = false;
+        } else {
+            TraceLog.log(Log.INFO, TAG, "mIsShowLockOutPopup : " + mIsShowLockOutPopup);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_CLOSE_LOCK_OUT_POPUP_NOT_APPLICABLE);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to initialize lock out popup view
+     * @param canvas : camera canvas
+     */
+    private void initPopupView(Canvas canvas) {
+        TraceLog.entryLog();
+        RelativeLayout relativeLayout = new RelativeLayout(getContext());
+        relativeLayout.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (getContext() != null) {
+            LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(
+                    Context.LAYOUT_INFLATER_SERVICE);
+            if (inflater != null) {
+                View view = inflater.inflate(R.layout.layout_lock_out_popup, null);
+                mLockOutPopup = view.findViewById(R.id.lock_out_popup_layout);
+                relativeLayout.addView(view);
+            }
+        }
+        relativeLayout.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        relativeLayout.layout(CONST_ZERO, CONST_ZERO, CONST_ZERO, CONST_ZERO);
+        relativeLayout.draw(canvas);
+        TraceLog.log(Log.INFO, TAG, "inside lockout popup");
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_DRAW_LOCK_OUT_POPUP);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to initialize lock out popup touch
+     */
+    private void initPopupTouch() {
+        TraceLog.entryLog();
+        addButtonForTouch();
+        mLockOutPopupTouch = mWindowmanagerview.findViewById(R.id.lock_out_popup_layout_touch);
+        mLockOutCloseButton = mWindowmanagerview.findViewById(R.id.popup_close_button_touch);
+        mLockOutCloseButton.setOnClickListener(this);
+        activateTouchCoordinates();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method show visibility of trg popup components
+     */
+    private void showLockOutPopupComponents() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_SHOW_LOCK_OUT_POPUP_COMPONENT);
+        mLockOutPopup.setVisibility(View.VISIBLE);
+        mLockOutPopupTouch.setVisibility(View.VISIBLE);
+        mLockOutCloseButton.setVisibility(View.VISIBLE);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method hide visibility of trg popup components
+     */
+    private void hideLockOutPopupComponents() {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_HIDE_LOCK_OUT_POPUP_COMPONENT);
+        if (mLockOutPopup != null) {
+            mLockOutPopup.setVisibility(View.GONE);
+        }
+        if (mLockOutPopupTouch != null) {
+            mLockOutPopupTouch.setVisibility(View.GONE);
+        }
+        if (mLockOutCloseButton != null) {
+            mLockOutCloseButton.setVisibility(View.GONE);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to validate psmStatus
+     * @return  boolean : pam status
+     */
+    public boolean isPamParkSenseStsActive() {
+        TraceLog.entryLog();
+        boolean mPamParkSenseSts;
+        if ((mPamSystemSts == PAM_SYSTEM_STS_OFF)
+                || (mRearSensorSts == PAM_REAR_SENSOR_STS_NOT_ACTIVE_BLOCKED)
+                || (mRearSensorSts == PAM_REAR_SENSOR_STS_NOT_ACTIVE_FAILURE)) {
+            mPamParkSenseSts = false;
+        } else {
+            mPamParkSenseSts = true;
+        }
+        TraceLog.exitLog();
+        return mPamParkSenseSts;
+    }
+
+    /**
+     * @brief Android life cycle method onStop.
+     */
+    @Override
+    public void onStop() {
+        super.onStop();
+        TraceLog.entryLog();
+        mIsInsideOnStop = true;
+        boolean revGearStatus = mCameraRvcPresenter.getReverseGearActivatedStatus();
+        if (!revGearStatus && mCameraStatus != CAMERA_STARTED) {
+            if (mIsNeedToStopCameraInOnStop && mIsStartCameraApiCalled) {
+                mIsNeedToStopCameraInOnStop = false;
+                mIsStartCameraApiCalled = false;
+            } else {
+                TraceLog.log(Log.WARN, TAG, "Stop camera API not called");
+            }
+        } else {
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ONSTOP_REV_GEAR_ACTIVE, revGearStatus);
+            TraceLog.log(Log.INFO, TAG, "Rev gear active, stop camera API not called");
+        }
+        removeButtonForTouch();
+        TraceLog.log(Log.INFO, TAG, "Inside onStop()");
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ONSTOP);
+        if (mHandlerInstance != null) {
+            mHandlerInstance.removeCallbacksAndMessages(null);
+        }
+        if (mNormalRvcSurfaceHandler != null) {
+            mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+        }
+        if (mNormalRvcOptCamSurfaceHandler != null) {
+            mNormalRvcOptCamSurfaceHandler.removeCallbacksAndMessages(null);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to destroy the view.
+     */
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        TraceLog.entryLog();
+        mBindStatus = BIND_NOT_SUCCESS;
+        releaseSurface();
+        TraceLog.log(Log.INFO, TAG, "Inside onDestroyView() ");
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_INSIDE_ON_DESTROY_VIEW);
+        mLogUtility.terminate();
+        mCameraRvcPresenter.deInitialize();
+        if (mHandlerInstance != null) {
+            mHandlerInstance.removeCallbacksAndMessages(null);
+        }
+        if (mNormalRvcSurfaceHandler != null) {
+            mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+        }
+        if (mNormalRvcOptCamSurfaceHandler != null) {
+            mNormalRvcOptCamSurfaceHandler.removeCallbacksAndMessages(null);
+        }
+        if (mShowHideMoreCamsPopupHandler != null) {
+            mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+        }
+        if (mActivateTouchCoordinatesHandler != null) {
+            mActivateTouchCoordinatesHandler.removeCallbacksAndMessages(null);
+        }
+        if (mResetOptionalCamVisibilityHandler != null) {
+            mResetOptionalCamVisibilityHandler.removeCallbacksAndMessages(null);
+        }
+        if (mZoomButtonVisibilityHandler != null) {
+            mZoomButtonVisibilityHandler.removeCallbacksAndMessages(null);
+        }
+        if (mShowHideLockOutPopupHandler != null) {
+            mShowHideLockOutPopupHandler.removeCallbacksAndMessages(null);
+        }
+        if (mShowHideLockOutPopupComponentsHandler != null) {
+            mShowHideLockOutPopupComponentsHandler.removeCallbacksAndMessages(null);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to release surface if surface is valid.
+     */
+    public void releaseSurface() {
+        TraceLog.entryLog();
+        if (mSurface != null) {
+            if (mSurface.isValid()) {
+                mSurface.release();
+                TraceLog.log(Log.INFO, TAG, "surface released" + mSurface.isValid());
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_SURFACE_RELEASED);
+            }
+        } else {
+            TraceLog.log(Log.INFO, TAG, "surface null" + mSurface);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_RELEASE_SURFACE_SURFACE_NULL);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check if caution message delay is expired.
+     * @return boolean : DelayExpired status
+     */
+    public boolean isCautionMessageDelayExpired() {
+        boolean delayExpired;
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_DELAY_EXPIRED_STARTED_CAMERA, mStartedCamera);
+        if ((isOptCamActive() || mIsTrailerSvcViewStarted) && mStartedCamera != CARGO_CAMERA) {
+            delayExpired = mIsOptCamDelayExpired;
+        } else {
+            delayExpired = mIsCautionMessageDelayExpired;
+        }
+        TraceLog.log(Log.INFO, TAG, "delayExpired: " + delayExpired);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_DELAY_EXPIRED, delayExpired);
+        return delayExpired;
+    }
+
+    /**
+     * @brief Method to check if camera unavailable.
+     * @return boolean : Camera Unavailable status
+     */
+    private boolean isCamUnavailable() {
+        boolean cameraUnavailable;
+        if (isOptCamActive() || mIsTrailerSvcViewStarted) {
+            cameraUnavailable = mNormalRvcOptCamSurfaceHandler.isCameraUnAvailable();
+        } else {
+            cameraUnavailable = mNormalRvcSurfaceHandler.isCameraUnAvailable();
+        }
+        TraceLog.log(Log.INFO, TAG, "cameraUnavailable: " + cameraUnavailable);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_CAM_UNAVAILABLE, cameraUnavailable);
+        return cameraUnavailable;
+    }
+
+
+    /**
+     * @brief Method to check camera is Delay Expired
+     * @return boolean : DelayExpired status
+     */
+    public boolean isCameraNotInPositionDelayExpired() {
+        return mIsCameraNotInPositionDelayExpired;
+    }
+
+    /**
+     * @brief Method to check camera video input is missing
+     * @return boolean : video input status
+     */
+    public boolean isVideoInputMiss() {
+        return mIsVideoInputMiss;
+    }
+
+    /**
+     * @brief Method to check camera is available
+     * @return boolean : camera available status
+     */
+    public boolean isCameraUnavailable() {
+        return mIsCameraUnavailable;
+    }
+
+    /**
+     * @brief Method to get close button
+     * @return R1Button : close button
+     */
+    public Button getCloseButton() {
+        return mCloseButton;
+    }
+
+    /**
+     * @brief Touch listeners of the class.
+     * @param view : object of View.
+     * @param event : MotionEvent of touch.
+     */
+    @Override
+    public boolean onTouch(View view, MotionEvent event) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "ON_TOUCH_GET_ACTION: " + event.getAction());
+        TraceLog.log(Log.INFO, TAG, "ON_TOUCH_GET_ACTION: " + view.getId());
+        boolean isPressed;
+
+        int[] location = new int[2];
+        view.getLocationInWindow(location);
+        TraceLog.log(Log.INFO, TAG,
+                "getLocationInWindow() locationX=" + location[0] + " locationY=" + location[1]
+        );
+        int[] corretionValue = new int[2];
+        view.getLocationOnScreen(corretionValue);
+        TraceLog.log(Log.INFO, TAG,
+                "getLocationOnScreen() locationX=" + corretionValue[0] + " locationY=" + corretionValue[1]
+        );
+        int x = (int) event.getX() + corretionValue[0];
+        int y = (int) event.getY() + corretionValue[1];
+        TraceLog.log(Log.INFO, TAG, "onTouch coordinates:X " + x + "Y " + y);
+        TraceLog.log(Log.INFO, TAG,
+                "view.Left     =" + view.getLeft() + "," + " view.getRight  =" + view.getRight()
+                        + "," + " view.getTop   =" + view.getTop() + "," + " view.getBottom =" + view.getBottom()
+                        + "," + " view.getWidth =" + view.getWidth() + "," + " view.getHeight =" + view.getHeight()
+        );
+
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_GET_X_Y_ACTION, new Integer[]{ x, y, event.getAction()});
+        switch (event.getAction()) {
+            case MotionEvent.ACTION_UP:
+                if (mIsMoreCamsThumbScrollStarted) {
+                    mIsMoreCamsThumbScrollStarted = false;
+                    mIsMoreCamsThumbScrollFirstPosition = false;
+                    TraceLog.log(Log.INFO, TAG, "MoreCams Thumb Scroll Stopped" + event.getY());
+                } else {
+                    isPressed = false;
+                    setZoomButtonPress(view, isPressed);
+                    setOnScreenButtonPressed(view);
+                    setTouchCoords(isPressed, x, y);
+                }
+                break;
+            case MotionEvent.ACTION_MOVE:
+                if (mIsMoreCamsThumbScrollStarted) {
+                    handleMoreCamsThumbScroll(event);
+                } else {
+                    isPressed = true;
+                    setTouchCoords(isPressed, x, y);
+                }
+                break;
+            case MotionEvent.ACTION_DOWN:
+                if (view.getId() == R.id.more_cams_scrollbar_thumb) {
+                    mIsMoreCamsThumbScrollStarted = true;
+                    TraceLog.log(Log.INFO, TAG, "MoreCams Thumb Scroll Started" + event.getY());
+                } else {
+                    isPressed = true;
+                    setZoomButtonPress(view, isPressed);
+                    setTouchCoords(isPressed, x, y);
+                }
+                break;
+            default:
+                TraceLog.log(Log.INFO, TAG, "Action not handled");
+                break;
+        }
+        TraceLog.exitLog();
+        return false;
+    }
+
+    /**
+     * @brief Method to handle fast scrolling in more cams popup using thumb.
+     * @param event : Move event details
+     */
+    private void handleMoreCamsThumbScroll(MotionEvent event) {
+        TraceLog.entryLog();
+        if (!mIsMoreCamsThumbScrollFirstPosition) {
+            mIsMoreCamsThumbScrollFirstPosition = true;
+            mMoreCamsThumbInitialVerticalPosition = event.getY();
+        }
+        float displacement = event.getY() - mMoreCamsThumbInitialVerticalPosition;
+        int pageCount = getNumberOfMoreCamPages();
+        float thumbHeight = CONST_ZERO;
+        if (pageCount != CONST_ZERO) {
+            thumbHeight = MORE_CAMS_SCROLL_VIEW_HEIGHT / pageCount;
+        }
+        float upDisplacement;
+        int rowCount = getNumberOfMoreCamGridRows();
+        int newScrollPosition = CONST_ZERO;
+        if (mMoreCamsLayoutManager != null) {
+            if (displacement > CONST_ZERO) {
+                int lastVisibleItemPosition = mMoreCamsLayoutManager.findLastCompletelyVisibleItemPosition();
+                if (rowCount == CONST_THREE) {
+                    if (displacement >= thumbHeight) {
+                        if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_FIVE) {
+                            newScrollPosition = MORE_CAMS_POPUP_ICON_POSITION_SIX;
+                        }
+                        mMoreCamsLayoutManager.smoothScrollToPosition(
+                                mMoreCamsRecyclerview, null, newScrollPosition);
+                    }
+                } else if (rowCount == CONST_FOUR) {
+                    if (displacement >= thumbHeight) {
+                        if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_FIVE) {
+                            newScrollPosition = MORE_CAMS_POPUP_ICON_POSITION_NINE;
+                        }
+                        mMoreCamsLayoutManager.smoothScrollToPosition(
+                                mMoreCamsRecyclerview, null, newScrollPosition);
+                    }
+                } else {
+                    if (displacement >= thumbHeight) {
+                        if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_TWO) {
+                            newScrollPosition = MORE_CAMS_POPUP_ICON_POSITION_THREE;
+                        } else if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_FIVE) {
+                            newScrollPosition = MORE_CAMS_POPUP_ICON_POSITION_SIX;
+                        } else if (lastVisibleItemPosition <= MORE_CAMS_POPUP_ICON_POSITION_EIGHT) {
+                            newScrollPosition = MORE_CAMS_POPUP_ICON_POSITION_TWELVE;
+                        } else {
+                            TraceLog.log(Log.INFO, TAG, "Displacement greater then thumb height"
+                                    + ":new Scroll position not handled");
+                        }
+                        mMoreCamsLayoutManager.smoothScrollToPosition(
+                                mMoreCamsRecyclerview, null, newScrollPosition);
+                    }
+                }
+            } else {
+                upDisplacement = displacement * CONST_MINUS_ONE;
+                int firstVisibleItemPosition = mMoreCamsLayoutManager.findFirstCompletelyVisibleItemPosition();
+                if (rowCount == CONST_THREE || rowCount == CONST_FOUR) {
+                    if (upDisplacement >= thumbHeight) {
+                        if (firstVisibleItemPosition >= MORE_CAMS_POPUP_ICON_POSITION_SIX) {
+                            newScrollPosition = CONST_ZERO;
+                        }
+                        mMoreCamsLayoutManager.smoothScrollToPosition(
+                                mMoreCamsRecyclerview, null, newScrollPosition);
+                    }
+                } else {
+                    if (upDisplacement >= thumbHeight) {
+                        if (firstVisibleItemPosition >= MORE_CAMS_POPUP_ICON_POSITION_TWELVE) {
+                            newScrollPosition = MORE_CAMS_POPUP_ICON_POSITION_NINE;
+                        } else if (firstVisibleItemPosition >= MORE_CAMS_POPUP_ICON_POSITION_NINE) {
+                            newScrollPosition = MORE_CAMS_POPUP_ICON_POSITION_THREE;
+                        } else if (firstVisibleItemPosition >= MORE_CAMS_POPUP_ICON_POSITION_SIX) {
+                            newScrollPosition = CONST_ZERO;
+                        } else {
+                            TraceLog.log(Log.INFO, TAG, "Updisplacement greater then thumb "
+                                    + "height:New scroll position not handled");
+                        }
+                        mMoreCamsLayoutManager.smoothScrollToPosition(
+                                mMoreCamsRecyclerview, null, newScrollPosition);
+                    }
+                }
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Set Zoom button pressed.
+     * @param view : object of View.
+     * @param isPressed : boolean value to detect touch.
+     */
+    private void setZoomButtonPress(View view, boolean isPressed) {
+        TraceLog.entryLog();
+        if (view.getId() == R.id.button_zoom) {
+            if (mZoomState != CameraConstants.GRAY_OUT_ZOOM_BUTTON) {
+                TraceLog.log(Log.INFO, TAG, "INSIDE_ZOOM");
+                try {
+                    mCameraRvcPresenter.setZoomButtonPressState(isPressed);
+                    if (!isPressed) {
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_ZOOM_BUTTON_ON_TOUCH_SET_ZOOM_STATUS_FALSE);
+                        mZoomButton.setVisibility(View.GONE);
+                    } else {
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_ZOOM_BUTTON_ON_TOUCH_SET_ZOOM_STATUS_TRUE);
+                    }
+                } catch (RemoteException e) {
+                    TraceLog.exceptionLog("Remote Exception", e);
+                    mLogUtility.warn(CAMERA_RVC_FRAGMENT_ON_TOUCH_REMOTE_EXCEPTION, e.toString());
+                }
+            } else {
+                TraceLog.log(Log.INFO, TAG, "ON_TOUCH_ZOOM_GRAY_OUT_ZOOM_BUTTON");
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_ZOOM_BUTTON_GREY_OUT);
+                playRejectionTone();
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Set onscreen button pressed.
+     * @param view : object of View.
+     */
+    private void setOnScreenButtonPressed(View view) {
+        TraceLog.entryLog();
+        mIsAuxCamStartedViaMoreCams = false;
+        switch (view.getId()) {
+            case R.id.button_cargo:
+                mButtonId = R.id.button_cargo;
+                if (mIsAuxCamStarted) {
+                    mIsAuxCamStarted = false;
+                }
+                mIsCargoCamStarted = true;
+                if (!mIsCargoCameraStarted) {
+                    if (isDigitalChmslCameraAvailable() || mCameraType == CHMSL) {
+                        mIsStartCameraApiCalled = true;
+                        mCameraRvcPresenter.startCamera(CARGO_CAMERA);
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_CARGO_BUTTON, CARGO_CAMERA);
+                    } else {
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_CARGO_STARTED, mIsCargoCameraStarted);
+                        TraceLog.log(Log.INFO, TAG, "cargo button touched");
+                        mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_CARGO_BUTTON, mStartChmsl);
+                        mIsStartCameraApiCalled = true;
+                        mCameraRvcPresenter.startOptionalCamera(mStartChmsl, DEFAULT_VIEW);
+                        mPreviousCameraStopChattingActivatedStatus = mNormalRvcOptCamSurfaceHandler
+                                .getCameraStopChattingActivated();
+                        mNormalRvcOptCamSurfaceHandler.setCameraStopChattingActivated(false);
+                        mPreviousCameraType = mNormalRvcOptCamSurfaceHandler.getCameraType();
+                        mNormalRvcOptCamSurfaceHandler.setCameraType(CARGO_CAMERA);
+                        mPreviousActivationMode = mNormalRvcOptCamSurfaceHandler.getActivationMode();
+                        mNormalRvcOptCamSurfaceHandler.setActivationMode(mActivationMode);
+                    }
+                }
+                mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+                break;
+            case R.id.button_backup:
+                mButtonId = R.id.button_backup;
+                mIsRvcActivated = true;
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_RVC_STARTED, mIsRvcCamStarted);
+                if (!mIsRvcCamStarted) {
+                    mIsStartCameraApiCalled = true;
+                    mCameraRvcPresenter.startCamera(CONST_ONE);
+                    TraceLog.log(Log.INFO, TAG, "backup camera start() API called");
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_BACKUP_BUTTON);
+                    TraceLog.log(Log.INFO, TAG, "backup button touched");
+                }
+                break;
+            case R.id.button_aux_one:
+                mButtonId = R.id.button_aux_one;
+                if (mStartedCamera != AUX_CAMERA_1) {
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_AUX_ONE_BUTTON);
+                    TraceLog.log(Log.INFO, TAG, "aux one button touched");
+                    startAuxCamera(R.id.button_aux_one);
+                }
+                break;
+            case R.id.button_aux_two:
+                mButtonId = R.id.button_aux_two;
+                TraceLog.log(Log.INFO, TAG, "setOnScreenButtonPressed() mIsAuxCamStarted " + mIsAuxCamStarted);
+                TraceLog.log(Log.INFO, TAG, "setOnScreenButtonPressed() mIsAuxCam2Started " + mIsAuxCam2Started);
+                if (mIsAuxCamStarted && !mIsAuxCam2Started) {
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_AUX_TWO_BUTTON);
+                    TraceLog.log(Log.INFO, TAG, "aux two button touched");
+                    startAuxCamera(R.id.button_aux_two);
+                }
+                break;
+            case R.id.button_aux:
+            case R.id.button_auxCvAdas:
+                if (mCameraType == CVADAS) {
+                    mButtonId = R.id.button_auxCvAdas;
+                } else {
+                    mButtonId = R.id.button_aux;
+                }
+                if (mIsCargoCamStarted) {
+                    mIsCargoCamStarted = false;
+                }
+                TraceLog.log(Log.INFO, TAG, "aux button touched");
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_AUX_BUTTON);
+                if (mCameraType == REAR_VIEW_CAMERA_ANALOG) {
+                    if (mHandlerInstance != null) {
+                        mHandlerInstance.removeCallbacksAndMessages(null);
+                    }
+                }
+                if (mCameraType == CVADAS) {
+                    startAuxCamera(R.id.button_auxCvAdas);
+                } else {
+                    startAuxCamera(R.id.button_aux);
+                }
+                break;
+            default:
+                TraceLog.log(Log.WARN, TAG, "Action not handled ");
+                break;
+        }
+        TraceLog.log(Log.INFO, TAG, "setOnScreenButtonPressed() mButtonId " + mButtonId);
+        TraceLog.log(Log.INFO, TAG, "setOnScreenButtonPressed() mPreviousCameraStopChattingActivatedStatus "
+                + mPreviousCameraStopChattingActivatedStatus);
+        TraceLog.log(Log.INFO, TAG, "setOnScreenButtonPressed() mPreviousCameraType " + mPreviousCameraType);
+        TraceLog.log(Log.INFO, TAG, "setOnScreenButtonPressed() mPreviousActivationMode " + mPreviousActivationMode);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_BUTTON_PRESSED_BUTTON_ID, mButtonId);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_BUTTON_PRESSED_PREV_CHATTERING_STATUS,
+                mPreviousCameraStopChattingActivatedStatus);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_BUTTON_PRESSED_PREV_CAM_TYP, mPreviousCameraType);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_BUTTON_PRESSED_PREV_ACT_MODE, mPreviousActivationMode);
+        TraceLog.exitLog();
+
+    }
+
+    /**
+     * @brief To start AUX camera display.
+     * @param id : AUX button id.
+     */
+    private void startAuxCamera(int id) {
+        TraceLog.entryLog();
+        mIsAuxCamStarted = true;
+        if (id == R.id.button_aux_one && mStartAux1 != CONST_ZERO && mStartAux2 != CONST_ZERO) {
+            mIsAuxCam1Started = true;
+            mAuxType = mStartAux1;
+        } else if (id == R.id.button_aux_two && mStartAux1 != CONST_ZERO && mStartAux2 != CONST_ZERO) {
+            mIsAuxCam2Started = true;
+            mAuxType = mStartAux2;
+        } else {
+            mAuxType = (mStartAux1 != CONST_ZERO) ? mStartAux1 : mStartAux2;
+        }
+        TraceLog.log(Log.INFO, TAG, "aux type started " + mAuxType);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_START_AUX_CAM_TYPE, mAuxType);
+        mIsStartCameraApiCalled = true;
+        mCameraRvcPresenter.startOptionalCamera(mAuxType, DEFAULT_VIEW);
+        mPreviousCameraType = mNormalRvcOptCamSurfaceHandler.getCameraType();
+        mNormalRvcOptCamSurfaceHandler.setCameraType(AUX_CAMERA);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Set touch coordinates in onTouch.
+     * @param isTouched : boolean value to detect touch.
+     * @param xCoord : X coordinate value.
+     * @param yCoord : Y coordinate value.
+     */
+    private void setTouchCoords(boolean isTouched, int xCoord, int yCoord) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "setTouchCoords: " + mIsTrailerSvcViewStarted);
+        if ((((isSvcOrFfcOrTrscCvpm() || (mCameraType == CVADAS)) && (mCameraStatus != CAMERA_DEACTIVATED
+                && mCameraStatus != CAMERA_STOPPED)) || mIsTrailerSvcViewStarted) && !isCameraUnavailable()) {
+            try {
+                TraceLog.log(Log.INFO, TAG, "setTouchEvent: " + isTouched + " " + xCoord + " " + yCoord);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_GET_X_Y_ISTOUCHED,
+                        new Integer[]{xCoord, yCoord, isTouched ? 1 : 0});
+                boolean isMoreCamsPopup = false;
+                if (mMorecamsPopup != null) {
+                    isMoreCamsPopup = (mMorecamsPopup.getVisibility() == View.VISIBLE);
+                }
+                if (isMoreCamsPopup) {
+                    isTouched = false;
+                    xCoord = 0;
+                    yCoord = 0;
+                    TraceLog.log(Log.WARN, TAG, "setTouchEvent: MoreCamsPopup active -> "
+                            + isTouched + " " + xCoord + " " + yCoord);
+                }
+                PointValues point = new PointValues();
+                point.set(xCoord, yCoord);
+                mCameraRvcPresenter.setTouchEvent(isTouched, point);
+            } catch (RemoteException e) {
+                TraceLog.exceptionLog("Remote Exception", e);
+                mLogUtility.warn(CAMERA_RVC_FRAGMENT_ON_TOUCH_REMOTE_EXCEPTION, e.toString());
+            }
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check if close button is to be displayed.
+     * @return boolean : true if close button needs to be shown.
+     */
+    private boolean isCloseButtonAvailable() {
+        TraceLog.entryLog();
+        boolean isCloseButtonAvailable = false;
+        if (mCameraType == REAR_VIEW_CAMERA_DIGITAL || mCameraType == REAR_VIEW_CAMERA_ANALOG
+                || mCameraType == TRSC_RVCM || mCameraType == CHMSL || isOptCamLaunched(mCameraLaunchMode)
+                || (isSvcOrFfcOrTrscCvpm()
+                && mNormalRvcSurfaceHandler.isCameraUnAvailable())
+                || (mIsTrailerSvcViewStarted
+                && mNormalRvcOptCamSurfaceHandler.isCameraUnAvailable())
+                || (mCameraType == CVADAS && (mNormalRvcSurfaceHandler.isCameraUnAvailable()
+                || mStartedCamera == AUX_CAMERA_1 || mStartedCamera == AUX_CAMERA_2))) {
+            isCloseButtonAvailable = true;
+            TraceLog.log(Log.INFO, TAG, "isCloseButtonAvailable: " + isCloseButtonAvailable);
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_CLOSE_BTN_AVAILABILITY, isCloseButtonAvailable);
+        TraceLog.exitLog();
+        return isCloseButtonAvailable;
+    }
+
+    /**
+     * @brief Method to send close button pressed status to NCD
+     */
+    public void sendMoreCamsCloseButtonPressedStatusToDaemon() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "send moreCamsRequestStatus as closed to NCD");
+        mCameraRvcPresenter.sendMoreCamsCloseButtonPressedStatusToDaemon();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method for closing camera not in position message
+     */
+    public void cameraNotInPositionTextClose() {
+        TraceLog.entryLog();
+        if (mHandlerInstance != null) {
+            mAction = new Runnable() {
+                @Override
+                public void run() {
+                    mIsCameraNotInPositionDelayExpired = true;
+                    if (mStartedCamera == MAIN_CAMERA && !mNormalRvcSurfaceHandler.isCameraUnAvailable()) {
+                        if (!mIsMoreCamsVisible) {
+                            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_NOT_IN_POSITION_TEXT_CLOSE);
+                        }
+                    } else if (mStartedCamera == MAIN_CAMERA && mNormalRvcSurfaceHandler.isCameraUnAvailable()) {
+                        mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_UNAVAILABLE_MESSAGE);
+                    } else {
+                        TraceLog.log(Log.INFO, TAG, "Optional camera started");
+                    }
+                }
+            };
+            mHandlerInstance.postDelayed(mAction, HANDLER_DELAY);
+        } else {
+            TraceLog.log(Log.WARN, TAG, "cameraNotInPositionTextClose : mHandlerInstance is null");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method for setting camera values
+     * @param camera : started camera
+     * @param rvcStarted : rvc camera started
+     * @param cargoStared : cargo camera status
+     */
+    private void setCameraValues(int camera, boolean rvcStarted, boolean cargoStared) {
+        mStartedCamera = camera;
+        mIsRvcCamStarted = rvcStarted;
+        mIsCargoCameraStarted =  cargoStared;
+    }
+
+    /**
+     * @param view     : View
+     * @param position : Position.
+     * @brief onItemClick.
+     */
+    @Override
+    public void onItemClick(View view, int position) {
+        TraceLog.entryLog();
+        RecyclerView.ViewHolder holder = mMoreCamsRecyclerview.getChildViewHolder(view);
+        int adapterPosition = holder.getAdapterPosition();
+        if (mMoreCamButtonList != null && mMoreCamButtonList.size() > adapterPosition) {
+            mMoreCamsPopupCameraLaunchMode = mMoreCamButtonList.get(adapterPosition).getId();
+            TraceLog.log(Log.INFO, TAG, "onItemClick" + mMoreCamButtonList.get(adapterPosition).getCameraName());
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_ITEM_CLICK, mMoreCamButtonList
+                    .get(adapterPosition).getCameraName());
+            if (mMoreCamsPopupCameraLaunchMode != INVALID_LAUNCH_VALUE) {
+                mShowHideMoreCamsPopupHandler.removeCallbacksAndMessages(null);
+                mShowHideMoreCamsPopupHandler.post(new Runnable() {
+                    public void run() {
+                        mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+                        mNormalRvcOptCamSurfaceHandler.removeCallbacksAndMessages(null);
+                        if (isSvcAssociatedCameraView()) {
+                            // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                            // from More cams popup if CameraType is TRSC status is active
+                            if (!mGrayOutVehicleTabWhenTrscStatusActive) {
+                                if (isSvcManualIcons()) {
+                                    if (mIsGrayOutSvcSubIconsMorecams) {
+                                        startCameraOnItemClick();
+                                    } else {
+                                        TraceLog.log(Log.INFO, TAG, "onItemClick disabled for gray-out icon");
+                                        playRejectionTone();
+                                    }
+                                } else if (mMoreCamsPopupCameraLaunchMode == SURROUND_VIEW_CAMERA) {
+                                    if (mIsGrayOutSvcIconsMorecams) {
+                                        startCameraOnItemClick();
+                                    } else {
+                                        TraceLog.log(Log.INFO, TAG, "onItemClick disabled for gray-out icon");
+                                        playRejectionTone();
+                                    }
+                                } else {
+                                    startCameraOnItemClick();
+                                }
+                            } else {
+                                TraceLog.log(Log.INFO, TAG,
+                                        "onItemClick not needed mGrayOutVehicleTabWhenTrscStatusActive");
+                                mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAMS_POPUP_ITEM_CLICK_NOT_HANDLED);
+                                playRejectionTone();
+                            }
+                        } else {
+                            startCameraOnItemClick();
+                        }
+                    }
+                });
+            } else {
+                TraceLog.log(Log.INFO, TAG, "onItemClick not needed" + adapterPosition);
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAMS_POPUP_ITEM_CLICK_NOT_HANDLED,
+                        adapterPosition);
+                playRejectionTone();
+            }
+
+        } else {
+            TraceLog.log(Log.INFO, TAG, "onItemClick not handled" + adapterPosition);
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAMS_POPUP_ITEM_CLICK_NOT_HANDLED, adapterPosition);
+            playRejectionTone();
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check if the launched camera is either Top+Front or
+     *        Top+Rear or Front Crosspath or Rear Crosspath
+     * @return boolean : is SVC Manual buttons or not
+     */
+    private boolean isSvcManualIcons() {
+        TraceLog.entryLog();
+        boolean status = false;
+        if (mMoreCamsPopupCameraLaunchMode == TOP_FRONT_CAMERA
+                || mMoreCamsPopupCameraLaunchMode == TOP_REAR_CAMERA
+                || mMoreCamsPopupCameraLaunchMode == FRONT_CROSS_PATH_CAMERA
+                || mMoreCamsPopupCameraLaunchMode == REAR_CROSS_PATH_CAMERA) {
+            status = true;
+        }
+        TraceLog.log(Log.INFO, TAG, "isSvcManualIcon :" + status);
+        TraceLog.exitLog();
+        return status;
+    }
+
+    /**
+     * @brief filterStartCamera.
+     */
+    public void startCameraOnItemClick() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "startCameraOnItemClick: " + mMoreCamsPopupCameraLaunchMode);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAM_LAUNCH_MODE, mMoreCamsPopupCameraLaunchMode);
+        mCameraLaunchMode = mMoreCamsPopupCameraLaunchMode;
+        mMaintainMoreCamsPopupInSvcScreen = false;
+        switch (mMoreCamsPopupCameraLaunchMode) {
+            case AUX_CAMERA_1:
+                closeMoreCamsPopup();
+                mNormalRvcOptCamSurfaceHandler.setCameraType(AUX_CAMERA);
+                TraceLog.log(Log.INFO, TAG, "aux one camera launched");
+                mIsAuxCamStartedViaMoreCams = true;
+                startAuxCamera(R.id.button_aux_one);
+                break;
+            case AUX_CAMERA_2:
+                closeMoreCamsPopup();
+                mNormalRvcOptCamSurfaceHandler.setCameraType(AUX_CAMERA);
+                TraceLog.log(Log.INFO, TAG, "aux two camera launched");
+                mIsAuxCamStartedViaMoreCams = true;
+                startAuxCamera(R.id.button_aux_two);
+                break;
+            case TRAILER_SURROUND_VIEW_CAM:
+            case TRAILER_SURROUND_LEFT_VIEW:
+            case TRAILER_SURROUND_FRONT_VIEW:
+            case TRAILER_SURROUND_REAR_VIEW:
+            case TRAILER_SURROUND_RIGHT_VIEW:
+                TraceLog.log(Log.INFO, TAG, "startTrailerCameraOnItemClick: TrailerSVC ProgramStatus: "
+                        + mIsTrailerSvcSettingsProgrammed + "TrailerSVC ConnectionStatus: " + mIsTrailerSvcConnected);
+                if (mIsTrailerSvcSettingsProgrammed && mIsTrailerSvcConnected) {
+                    closeMoreCamsPopup();
+                    mIsAuxCamStartedViaMoreCams = false;
+                    int trailerView = findTrailerViewType(mMoreCamsPopupCameraLaunchMode);
+                    TraceLog.log(Log.INFO, TAG, "trailer svc launched: target : " + mStartTrailer
+                            + ": View: " + trailerView);
+                    mIsTrailerSvcViewStarted = true;
+                    if (mIsCautionMessageNotCompleted) {
+                        mLogUtility
+                                .info(CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_AFTER_ACTIVATING_ANOTHER_CAMERA_FOR_TRAILER);
+                        drawOptCamCanvas();
+                    }
+                    setCameraValues(TRAILER_SURROUND_VIEW_CAM, false, false);
+                    mNormalRvcOptCamSurfaceHandler.setCameraType(TRAILER_SURROUND_CAMERA);
+                    mIsStartCameraApiCalled = true;
+                    mCameraRvcPresenter.startOptionalCamera(mStartTrailer, trailerView);
+                } else {
+                    TraceLog.log(Log.INFO, TAG, "trailer svc disabled: target : " + mStartTrailer);
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_TOUCH_TRAILER_SVC_DISABLED);
+                    playRejectionTone();
+                }
+                break;
+            default:
+                closeMoreCamsPopup();
+                mIsAuxCamStartedViaMoreCams = false;
+                mNormalRvcSurfaceHandler.setCameraType(mCameraType);
+                mIsStartCameraApiCalled = true;
+                mCameraRvcPresenter.startCamera(mMoreCamsPopupCameraLaunchMode);
+                if (mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM) {
+                    checkSvcViews();
+                    if (!mIsTrailerSvcViewStarted) {
+                        if (mIsCautionMessageNotCompleted) {
+                            mLogUtility
+                                    .info(CAMERA_RVC_FRAGMENT_CAUION_MESSAGE_AFTER_ACTIVATING_ANOTHER_CAMERA_FOR_SVC);
+                            drawCanvas();
+                        } else if (!mIsCameraNotInPositionDelayExpired) {
+                            drawCanvas();
+                        } else {
+                            TraceLog.log(Log.INFO, TAG, "on more cams close else");
+                        }
+                    }
+                    break;
+                }
+                TraceLog.exitLog();
+        }
+    }
+
+
+    /**
+     * @brief onScrollChange.
+     * @param view : View
+     * @param i    : Position.
+     * @param i1   : Position.
+     * @param i2   : Position.
+     * @param i3   : Position.
+     */
+    @Override
+    public void onScrollChange(View view, int i, int i1, int i2, int i3) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "onScrollChange" + i + ":" + i1 + ":" + i2 + ":" + i3);
+        if (mIsMoreCamPopupScrollingStarted) {
+            mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+        }
+        mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_REFRESH_RECYCLER_ON_SCROLL);
+        mIsMoreCamPopupScrollingStarted = true;
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @param view : View
+     * @param b    : focus listener.
+     * @brief onFocusChange.
+     */
+    @Override
+    public void onFocusChange(View view, boolean b) {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "onFocusChange" + b);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_FOCUS_CHANGED);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief method to get the camera image
+     * @param context   : Context
+     * @param favCamera : favorite camera array
+     * @return Drawable : drawable
+     */
+    private Drawable getCameraImage(Context context, int favCamera) {
+        TraceLog.entryLog();
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAM_BUTTON_PROPERTY,
+                "getCameraImage mIsTrailerSvcSettingsProgrammed: " + mIsTrailerSvcSettingsProgrammed
+                        + ", mIsTrailerSvcConnected: " + mIsTrailerSvcConnected);
+        Drawable drawable = null;
+        switch (favCamera) {
+            case TRAILER_SURROUND_VIEW_CAM:
+                if (mIsTrailerSvcSettingsProgrammed && mIsTrailerSvcConnected) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_surround_camera_80);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_surround_camera_disabled_80);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case LEFT_MIRROR_VIEW:
+                // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                // from More cams popup if CameraType is TRSC status is active
+                if (!mGrayOutVehicleTabWhenTrscStatusActive) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_left_mirror_view_dt_active);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_left_mirror_view_dt_disabled);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case RIGHT_MIRROR_VIEW:
+                // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                // from More cams popup if CameraType is TRSC status is active
+                if (!mGrayOutVehicleTabWhenTrscStatusActive) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_right_mirror_view_dt_active);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_right_mirror_view_dt_disabled);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case TRAILER_SURROUND_FRONT_VIEW:
+                if (mIsTrailerSvcSettingsProgrammed && mIsTrailerSvcConnected) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_front_80);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_front_disabled_80);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case TRAILER_SURROUND_LEFT_VIEW:
+                if (mIsTrailerSvcSettingsProgrammed && mIsTrailerSvcConnected) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_left_80);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_left_disabled_80);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case TRAILER_SURROUND_REAR_VIEW:
+                if (mIsTrailerSvcSettingsProgrammed && mIsTrailerSvcConnected) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_rear_80);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_rear_disabled_80);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case TRAILER_SURROUND_RIGHT_VIEW:
+                if (mIsTrailerSvcSettingsProgrammed && mIsTrailerSvcConnected) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_right_80);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_trailer_right_disabled_80);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case TRG:
+                drawable = CameraUtils.getResourceImage(context,
+                        hmi.common.resources.R.drawable.ic_trailer_reverse_guidance_80);
+                mIsCameraTextVisible = true;
+                break;
+            case REAR_VIEW_CAMERA_ANALOG:
+            case REAR_VIEW_CAMERA_DIGITAL:
+                // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                // from More cams popup if CameraType is TRSC status is active
+                if (!mGrayOutVehicleTabWhenTrscStatusActive) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_camera_rearview_80);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_camera_rearview_disabled_80);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case SURROUND_VIEW_CAMERA:
+                // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                // from More cams popup if CameraType is TRSC status is active
+                if (!mGrayOutVehicleTabWhenTrscStatusActive && mIsGrayOutSvcIconsMorecams) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_camera_surround_80);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_camera_surround_disabled_80);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case CARGO_CAMERA:
+                // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                // from More cams popup if CameraType is TRSC status is active
+                if (!mGrayOutVehicleTabWhenTrscStatusActive) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_camera_cargo_80);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_camera_cargo_disabled_80);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case AUX_CAMERA_1:
+            case AUX_CAMERA_2:
+                drawable = CameraUtils.getResourceImage(context,
+                        hmi.common.resources.R.drawable.ic_camera_aux_80);
+                mIsCameraTextVisible = true;
+                break;
+            case FORWARD_FACING_CAMERA:
+                // As per CACDF-117606/CACDF-131865, need to block activation of Vehicle Cameras
+                // from More cams popup if CameraType is TRSC status is active
+                if (!mGrayOutVehicleTabWhenTrscStatusActive) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_camera_front_80);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_camera_front_disabled_80);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case TOP_PLUS_FRONT_CAM:
+                // As per CACDF-117606, need to block activation of Vehicle Cameras from More cams popup
+                // If CameraType is TRSC_CVPM
+                if ((!mGrayOutVehicleTabWhenTrscStatusActive)
+                        && (mPnetVehicleModel == D2 || mPnetVehicleModel == DJ || mPnetVehicleModel == DT)
+                        && mIsGrayOutSvcSubIconsMorecams) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_front_view_camera_1_64);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_front_view_camera_1_disabled_64);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case TOP_PLUS_REAR_CAM:
+                // As per CACDF-117606, need to block activation of Vehicle Cameras from More cams popup
+                // If CameraType is TRSC_CVPM
+                if ((!mGrayOutVehicleTabWhenTrscStatusActive)
+                        && (mPnetVehicleModel == D2 || mPnetVehicleModel == DJ || mPnetVehicleModel == DT)
+                        && mIsGrayOutSvcSubIconsMorecams) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_rear_view_camera_1_64);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_rear_view_camera_1_disabled_64);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case FRONT_CROSS_PATH_CAM:
+                // As per CACDF-117606, need to block activation of Vehicle Cameras from More cams popup
+                // If CameraType is TRSC_CVPM
+                if ((!mGrayOutVehicleTabWhenTrscStatusActive)
+                        && (mPnetVehicleModel == D2 || mPnetVehicleModel == DJ || mPnetVehicleModel == DT)
+                        && mIsGrayOutSvcSubIconsMorecams) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_front_view_camera_2_64);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_front_view_camera_2_disabled_64);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            case REAR_CROSS_PATH_CAM:
+                // As per CACDF-117606, need to block activation of Vehicle Cameras from More cams popup
+                // If CameraType is TRSC_CVPM
+                if ((!mGrayOutVehicleTabWhenTrscStatusActive)
+                        && (mPnetVehicleModel == D2 || mPnetVehicleModel == DJ || mPnetVehicleModel == DT)
+                        && mIsGrayOutSvcSubIconsMorecams) {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_rear_view_camera_2_64);
+                    mIsCameraTextVisible = true;
+                } else {
+                    drawable = CameraUtils.getResourceImage(context,
+                            hmi.common.resources.R.drawable.ic_rear_view_camera_2_disabled_64);
+                    mIsCameraTextVisible = false;
+                }
+                break;
+            default:
+                mIsCameraTextVisible = true;
+                TraceLog.log(Log.INFO, CommonControlConstants.TAG, "getCameraImage : Default Case");
+                break;
+        }
+        TraceLog.exitLog();
+        return drawable;
+    }
+
+    /**
+     * @brief method to get trailer svc program active
+     */
+    public void getTrailerSvcSettingsProgramStatus() {
+        TraceLog.entryLog();
+        if (mIsTrailerSvcAvailable) {
+            mIsTrailerSvcSettingsProgrammed = mCameraRvcPresenter.getTrailerSvcSettingsProgramStatus();
+            TraceLog.log(Log.INFO, TAG, "getTrailerSvcSettingsProgramStatus : "
+                    + mIsTrailerSvcSettingsProgrammed);
+        } else {
+            TraceLog.log(Log.INFO, TAG, "getTrailerSvcSettingsProgramStatus : "
+                    + "TrailerSvc Not Available");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief method to get trailer svc connection status
+     */
+    public void getTrailerSvcConnectionStatus() {
+        TraceLog.entryLog();
+        if (mIsTrailerSvcAvailable) {
+            mIsTrailerSvcConnected = mCameraRvcPresenter.getTrailerSvcConnectionStatus();
+            TraceLog.log(Log.INFO, TAG, "TrailerSvcConnectionStatus : " + mIsTrailerSvcConnected);
+        } else {
+            TraceLog.log(Log.INFO, TAG, "getTrailerSvcConnectionStatus : "
+                    + "TrailerSvc Not Available");
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief method to get the camera list
+     */
+    public void addTrailerCameraList() {
+        TraceLog.entryLog();
+        ArrayList<Integer> trailerCamerasArray = new ArrayList<>();
+        if (mIsTrgAvailable) {
+            trailerCamerasArray.add(TRG);
+        }
+        if (mIsTrailerSvcAvailable) {
+            trailerCamerasArray.add(TRAILER_SURROUND_VIEW_CAM);
+            trailerCamerasArray.add(TRAILER_SURROUND_FRONT_VIEW);
+            trailerCamerasArray.add(TRAILER_SURROUND_LEFT_VIEW);
+            trailerCamerasArray.add(TRAILER_SURROUND_REAR_VIEW);
+            trailerCamerasArray.add(TRAILER_SURROUND_RIGHT_VIEW);
+
+        }
+        mTrailerCameraList = CameraUtils.toIntArray(trailerCamerasArray);
+        TraceLog.log(Log.INFO, TAG, "getVehicleCameraList" + Arrays.toString(mTrailerCameraList));
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_TRAILER_CAMERA_LIST, Arrays.toString(mTrailerCameraList));
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief method to get the camera list
+     */
+    public void addVehicleCameraList() {
+        TraceLog.entryLog();
+        ArrayList<Integer> vehicleCameraArray = new ArrayList<>();
+        if (mIsBackupCamAvailable) {
+            vehicleCameraArray.add(REAR_VIEW_CAMERA_DIGITAL);
+        }
+        if (mIsSurroundViewCamAvailable) {
+            vehicleCameraArray.add(SURROUND_VIEW_CAMERA);
+            vehicleCameraArray.add(TOP_PLUS_FRONT_CAM);
+            vehicleCameraArray.add(TOP_PLUS_REAR_CAM);
+            vehicleCameraArray.add(FRONT_CROSS_PATH_CAM);
+            vehicleCameraArray.add(REAR_CROSS_PATH_CAM);
+        }
+        if (mIsCargoCamAvailable) {
+            vehicleCameraArray.add(CARGO_CAMERA);
+        }
+        if (isMirrorViewAvailable()) {
+            vehicleCameraArray.add(LEFT_MIRROR_VIEW);
+            vehicleCameraArray.add(RIGHT_MIRROR_VIEW);
+        }
+        if (mIsFfcCamAvailable) {
+            vehicleCameraArray.add(FORWARD_FACING_CAM);
+        }
+        mVehicleCameraList = CameraUtils.toIntArray(vehicleCameraArray);
+        TraceLog.log(Log.INFO, TAG, "getVehicleCameraList" + Arrays.toString(mVehicleCameraList));
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_VEHICLE_CAMERA_LIST, Arrays.toString(mVehicleCameraList));
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief method to get the camera list
+     */
+    public void addAuxCameraList() {
+        TraceLog.entryLog();
+        ArrayList<Integer> auxCameraArray = new ArrayList<>();
+        if (mAuxAvailability != null) {
+            TraceLog.log(Log.INFO, TAG, "mAuxAvailability1: " + mAuxAvailability.get(AUX_CAMERA_1));
+            TraceLog.log(Log.INFO, TAG, "mAuxAvailability2: " + mAuxAvailability.get(AUX_CAMERA_2));
+            if (mAuxAvailability.get(AUX_CAMERA_1) != null
+                    && mAuxAvailability.get(AUX_CAMERA_1)) {
+                auxCameraArray.add(AUX_CAMERA_1);
+            }
+            if (mAuxAvailability.get(AUX_CAMERA_2) != null
+                    && mAuxAvailability.get(AUX_CAMERA_2)) {
+                auxCameraArray.add(AUX_CAMERA_2);
+            }
+        }
+        mAuxCameraList = CameraUtils.toIntArray(auxCameraArray);
+        TraceLog.log(Log.INFO, TAG, "getAuxCameraList" + Arrays.toString(mAuxCameraList));
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_GET_AUX_CAMERA_LIST, Arrays.toString(mAuxCameraList));
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief method to get the camera list
+     * @brief Method check if the variant supports parkAssistance
+     */
+    private void checkParkAssistSupported() {
+        TraceLog.entryLog();
+        if (ScreenResolution.getInstance(getContext()).getScreenSize()
+                == CommonControlConstants.ScreenSize.TEN_POINT_ONE_P && mVehicleModel == TORO) {
+            mIsParkAssistSupported = true;
+        } else {
+            mIsParkAssistSupported = false;
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method check if park Assist is supported
+     */
+    public boolean isParkAssistSupported() {
+        TraceLog.entryLog();
+        TraceLog.exitLog();
+        return mIsParkAssistSupported;
+    }
+
+    /**
+     * @brief Method to convert byte to int
+     */
+    public void getFavoriteCameraList() {
+        TraceLog.entryLog();
+        mFavoriteCameraList = mCameraRvcPresenter.getFavoriteCamList();
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief method to get the camera image
+     * @param context : Context
+     * @param camType : favorite camera array
+     * @return String : Camera name
+     */
+    private String getCameraButtonName(Context context, int camType) {
+        TraceLog.entryLog();
+        String string = "";
+        TraceLog.log(Log.INFO, TAG, "getCameraButtonName" + camType);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAM_BUTTON_PROPERTY,
+                "getCameraButtonName camType: " + camType);
+        switch (camType) {
+            case TRAILER_SURROUND_VIEW_CAM:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_trailer_surround_cam);
+                break;
+            case TRAILER_SURROUND_FRONT_VIEW:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_trailer_front);
+                break;
+            case TRAILER_SURROUND_LEFT_VIEW:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_trailer_left);
+                break;
+            case TRAILER_SURROUND_REAR_VIEW:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_trailer_rear_cam);
+                break;
+            case TRAILER_SURROUND_RIGHT_VIEW:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_trailer_right);
+                break;
+            case TRG:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_trailer_reverse_guidance);
+                break;
+            case REAR_VIEW_CAMERA_ANALOG:
+            case REAR_VIEW_CAMERA_DIGITAL:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_backup_cam);
+                break;
+            case SURROUND_VIEW_CAMERA:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_surround_cam);
+                break;
+            case CARGO_CAMERA:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_cargo_cam);
+                break;
+            case AUX_CAMERA_1:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_aux_cam_1);
+                break;
+            case AUX_CAMERA_2:
+                string = getCameraDisplayNameForAuxInMoreCamsPopup(context);
+                break;
+            case LEFT_MIRROR_VIEW:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_left_mirror_view);
+                break;
+            case RIGHT_MIRROR_VIEW:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_right_mirror_view);
+                break;
+            case FORWARD_FACING_CAMERA:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.camera_forward_camera);
+                break;
+            case TOP_PLUS_FRONT_CAM:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.vf_text_controls_top_plus_front_camera);
+                break;
+            case TOP_PLUS_REAR_CAM:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.vf_text_controls_top_plus_rear_camera);
+                break;
+            case FRONT_CROSS_PATH_CAM:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.vf_text_controls_front_cross_path_camera);
+                break;
+            case REAR_CROSS_PATH_CAM:
+                string = CameraUtils.getStringResource(context,
+                        hmi.common.resources.R.string.vf_text_controls_rear_cross_path_camera);
+                break;
+            default:
+                TraceLog.log(Log.INFO, TAG, "Default Case");
+                break;
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MORE_CAM_BUTTON_PROPERTY,
+                "getCameraButtonName camName: " + string);
+        TraceLog.exitLog();
+        return string;
+    }
+
+    /**
+     * @brief Method to get AUX camera name according to AUX camera availability
+     * @param context : Context
+     * @return String : AUX camera name
+     */
+    private String getCameraDisplayNameForAuxInMoreCamsPopup(Context context) {
+        TraceLog.entryLog();
+        String auxCameraName = EMPTY_STRING;
+        if (mAuxAvailability != null) {
+            if (mAuxAvailability.get(AUX_CAMERA_2) != null
+                    && mAuxAvailability.get(AUX_CAMERA_2)) {
+                if (mAuxAvailability.get(AUX_CAMERA_1) != null
+                        && mAuxAvailability.get(AUX_CAMERA_1)) {
+                    auxCameraName = CameraUtils.getStringResource(context,
+                            hmi.common.resources.R.string.camera_aux_cam_2);
+                } else {
+                    auxCameraName = CameraUtils.getStringResource(context,
+                            hmi.common.resources.R.string.camera_aux_cam_1);
+                }
+            }
+        }
+        TraceLog.exitLog();
+        return auxCameraName;
+    }
+
+    /**
+     * @brief Method to check that whether the camera view is associated with SVC view
+     * @return boolean : SVC associated view or not
+     */
+    private boolean isSvcAssociatedCameraView() {
+        TraceLog.entryLog();
+        boolean isSvcRelatedView = false;
+        if (mMoreCamsPopupCameraLaunchMode == REAR_VIEW_CAMERA_DIGITAL
+                || mMoreCamsPopupCameraLaunchMode == SURROUND_VIEW_CAMERA
+                || mMoreCamsPopupCameraLaunchMode == FORWARD_FACING_CAMERA
+                || mMoreCamsPopupCameraLaunchMode == CARGO_CAMERA
+                || mMoreCamsPopupCameraLaunchMode == LEFT_MIRROR_CAMERA_VIEW
+                || mMoreCamsPopupCameraLaunchMode == RIGHT_MIRROR_CAMERA_VIEW
+                || mMoreCamsPopupCameraLaunchMode == TOP_FRONT_CAMERA
+                || mMoreCamsPopupCameraLaunchMode == TOP_REAR_CAMERA
+                || mMoreCamsPopupCameraLaunchMode == FRONT_CROSS_PATH_CAMERA
+                || mMoreCamsPopupCameraLaunchMode == REAR_CROSS_PATH_CAMERA) {
+            isSvcRelatedView = true;
+        }
+        TraceLog.exitLog();
+        return isSvcRelatedView;
+    }
+
+    /**
+     * @brief method to getBackupCamAvailability
+     * @return boolean : camera availability
+     */
+    private boolean isBackupCamAvailable() {
+        TraceLog.entryLog();
+        boolean mIsBackupCameraAvailable = mCameraRvcPresenter.getBackupCamAvailability();
+        TraceLog.log(Log.INFO, TAG, "isBackupCamAvailable" + mIsBackupCameraAvailable);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_BACKUP_CAM_AVAILABLE, mIsBackupCameraAvailable);
+        TraceLog.exitLog();
+        return mIsBackupCameraAvailable;
+    }
+
+    /**
+     * @brief Method to get surround view camera availability
+     * @return boolean : surround view camera availability
+     */
+    private boolean isSurroundViewCamAvailable() {
+        TraceLog.entryLog();
+        boolean surroundViewCamAvailability = mCameraRvcPresenter.getSurroundViewCamAvailability();
+        TraceLog.log(Log.INFO, TAG, "isSurroundViewCamAvailable" + surroundViewCamAvailability);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_SVC_CAM_AVAILABLE, surroundViewCamAvailability);
+        TraceLog.exitLog();
+        return surroundViewCamAvailability;
+    }
+
+    /**
+     * @brief Method to get cargo camera availability
+     * @return boolean : cargo camera availability
+     */
+    private boolean isCargoCamAvailable() {
+        TraceLog.entryLog();
+        boolean cargoCamAvailability = mCameraRvcPresenter.getCargoCamAvailability();
+        TraceLog.log(Log.INFO, TAG, "isCargoCamAvailable" + cargoCamAvailability);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_CARGO_CAM_AVAILABLE, cargoCamAvailability);
+        TraceLog.exitLog();
+        return cargoCamAvailability;
+    }
+
+    /**
+     * @brief Method to get cargo camera availability
+     * @return boolean : cargo camera availability
+     */
+    private boolean isFfcCamAvailable() {
+        TraceLog.entryLog();
+        boolean ffcAvailable = mCameraRvcPresenter.getForwardCamAvailability();
+        TraceLog.log(Log.INFO, TAG, "isFfcCamAvailable" + ffcAvailable);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_CARGO_CAM_AVAILABLE, ffcAvailable);
+        TraceLog.exitLog();
+        return ffcAvailable;
+    }
+
+    /**
+     * @brief Method to get TRG availability
+     * @return boolean : TRG availability
+     */
+    private boolean isTrgAvailable() {
+        TraceLog.entryLog();
+        boolean trgAvailability = mCameraRvcPresenter.getTrgAvailability();
+        TraceLog.log(Log.INFO, TAG, "isTrgAvailable" + trgAvailability);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_TRG_CAM_AVAILABLE, trgAvailability);
+        TraceLog.exitLog();
+        return trgAvailability;
+    }
+
+    /**
+     * @brief Method to get trailer camera availability
+     * @return boolean : trailer camera availability
+     */
+    private boolean isTrailerSvcAvailable() {
+        TraceLog.entryLog();
+        boolean trailerCamAvailability = mCameraRvcPresenter.getTrailerSvcAvailability();
+        TraceLog.log(Log.INFO, TAG, "isTrailerSvcAvailable" + trailerCamAvailability);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_TRAILER_SVC_CAM_AVAILABLE, trailerCamAvailability);
+        TraceLog.exitLog();
+        return trailerCamAvailability;
+    }
+
+    /**
+     * @brief Method to get is mirror view available
+     */
+    private boolean isMirrorViewAvailable() {
+        TraceLog.entryLog();
+        boolean isMirrorViewAvailable = false;
+        if (mPnetVehicleModel == D2 || mPnetVehicleModel == DJ) {
+            if (mIsSurroundViewCamAvailable && mIsTrgAvailable) {
+                isMirrorViewAvailable = true;
+            } else {
+                isMirrorViewAvailable = false;
+            }
+        }
+        if (mPnetVehicleModel == DT) {
+            if (mIsSurroundViewCamAvailable) {
+                isMirrorViewAvailable = true;
+            } else {
+                isMirrorViewAvailable = false;
+            }
+        }
+        TraceLog.log(Log.INFO, TAG, "isMirrorViewAvailable : vehicle" + mPnetVehicleModel);
+        TraceLog.log(Log.INFO, TAG, "isMirrorViewAvailable : status" + isMirrorViewAvailable);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_MIRROR_VIEW_AVAILABLE, isMirrorViewAvailable);
+        TraceLog.exitLog();
+        return isMirrorViewAvailable;
+    }
+
+    /**
+     * @brief Method to check more cams is visible or not
+     */
+    public boolean isMoreCamsVisible() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "isMoreCamsVisible" + mIsMoreCamsVisible);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_MORE_CAMS_VISIBLE, mIsMoreCamsVisible);
+        TraceLog.exitLog();
+        return mIsMoreCamsVisible;
+    }
+
+    /**
+     * @brief Method to set more cams is visibility
+     */
+    public void setMoreCamsVisible(boolean isVisible) {
+        TraceLog.entryLog();
+        mIsMoreCamsVisible = isVisible;
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to check lock out popup is visible or not
+     */
+    public boolean isLockOutPopupVisible() {
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "isLockOutPopupVisible" + mIsShowLockOutPopup);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_IS_LOCK_OUT_POPUP_VISIBLE, mIsShowLockOutPopup);
+        TraceLog.exitLog();
+        return mIsShowLockOutPopup;
+    }
+
+    /**
+     * @brief Method to st lock out popup visibility
+     */
+    public void setLockOutPopupVisibility(boolean status) {
+        TraceLog.entryLog();
+        mIsShowLockOutPopup = status;
+        TraceLog.log(Log.INFO, TAG, "setLockOutPopupVisibility : " + mIsShowLockOutPopup);
+        if (status == false && !mTrgViewCautionMessageStatus) {
+            if (mHandlerInstance != null) {
+                mHandlerInstance.removeCallbacksAndMessages(null);
+            }
+            drawCanvas();
+        }
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_MIS_SHOW_LOCKOUT_POPUP, mIsShowLockOutPopup);
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to get surround view camera availability
+     * @return boolean : SVC availability
+     */
+    public boolean isSvcAvailable() {
+        TraceLog.entryLog();
+        TraceLog.exitLog();
+        return mIsSurroundViewCamAvailable;
+    }
+
+    /**
+     * @brief Method to close more cams popup
+     */
+    public void closeMoreCamsPopup() {
+        TraceLog.entryLog();
+        if (mIsMoreCamsVisible) {
+            if (mMorecamsPopup != null) {
+                mMorecamsPopup.setVisibility(View.GONE);
+            }
+            resetMoreCamsPopupView();
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_CLICK_MORE_CAM_CLOSE_BUTTON);
+            mCategorySwitchAsyncTaskArray.clear();
+            mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_CLOSE_MORE_CAMS);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief Method to play rejection tone;.
+     */
+    public void playRejectionTone() {
+        TraceLog.entryLog();
+        if (mAudioManager != null) {
+            TraceLog.log(Log.INFO, TAG, "Play Rejection Tune");
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_PLAY_REJECTION_TONE);
+            mAudioManager.playSoundEffect(AudioManager.FX_KEYPRESS_INVALID);
+        } else {
+            mLogUtility.info(CAMERA_RVC_FRAGMENT_AUDIO_MANAGER_NULL);
+        }
+        TraceLog.exitLog();
+    }
+
+    /**
+     * @brief AsyncTask class to handle more-cams popup category switch
+     */
+    private class HandleMoreCamsCategorySwitchTask extends AsyncTask<Integer, Void, Void> {
+        /**
+         * @brief Method to perform more-cams popup category switch operation in background
+         * @param camListType : Camera List Type
+         * @return Null
+         */
+        @Override
+        protected Void doInBackground(Integer... camListType) {
+            TraceLog.entryLog();
+            int listType = camListType[0].intValue();
+            mLatestMoreCamsCategory = listType;
+            mCameraRvcPresenter.setMoreCamsSelectedCategory(mLatestMoreCamsCategory);
+            switch (listType) {
+                case FAVOURITE_CAMERA_LIST:
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_CLICK_FAVOURITES_BUTTON);
+                    mCurrentCameraList = mFavoriteCameraList;
+                    mCameraTypeTitleString = CameraUtils.getStringResource(getContext(),
+                            hmi.common.resources.R.string.camera_more_cam_favourite_cameras);
+                    break;
+                case VEHICLE_CAMERA_LIST:
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_CLICK_VEHICLE_BUTTON);
+                    mCurrentCameraList = mVehicleCameraList;
+                    mCameraTypeTitleString = CameraUtils.getStringResource(getContext(),
+                            hmi.common.resources.R.string.camera_more_cam_vehicle_cameras);
+                    break;
+                case TRAILER_CAMERA_LIST:
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_CLICK_TRAILER_BUTTON);
+                    mCurrentCameraList = mTrailerCameraList;
+                    mCameraTypeTitleString = CameraUtils.getStringResource(getContext(),
+                            hmi.common.resources.R.string.camera_more_cam_trailer_cam);
+                    break;
+                case AUX_CAMERA_LIST:
+                    mLogUtility.info(CAMERA_RVC_FRAGMENT_ON_CLICK_AUX_BUTTON);
+                    mCurrentCameraList = mAuxCameraList;
+                    mCameraTypeTitleString = CameraUtils.getStringResource(getContext(),
+                            hmi.common.resources.R.string.camera_more_cam_aux_cam);
+                    break;
+                default:
+                    TraceLog.log(Log.INFO, TAG, "doInBackground invoked list is not valid");
+                    break;
+            }
+            addMoreCamButtonData(listType);
+            TraceLog.exitLog();
+            return null;
+        }
+
+        /**
+         * @brief Method to perform canvas redraw operation after more-cams popup category switch
+         * @param param : parameter
+         */
+        @Override
+        protected void onPostExecute(Void param) {
+            super.onPostExecute(param);
+            TraceLog.entryLog();
+            TraceLog.log(Log.INFO, TAG, "onPostExecute invoked");
+            updateMoreCamsPopupAdapters();
+            mIsMoreCamPopupScrollingStarted = false;
+            mNormalRvcSurfaceHandler.removeCallbacksAndMessages(null);
+            mNormalRvcSurfaceHandler.sendEmptyMessage(CAMERA_REFRESH_RECYCLER);
+            TraceLog.exitLog();
+        }
+    }
+
+    /**
+     * @brief Method to check caution delay expired or not from more cams popup
+     */
+    public boolean getCautionMessageFromMoreCamsPopup(boolean moreCamsStatus) {
+        boolean delayExpired;
+        if (moreCamsStatus) {
+            delayExpired = mIsCautionMessageDelayExpired;
+        } else {
+            delayExpired = mIsOptCamDelayExpired;
+        }
+        return delayExpired;
+    }
+
+    /**
+     * @brief Method to check if caution message delay is expired.
+     * @return boolean : DelayExpired status
+     */
+    public boolean checkCautionMessageDelayExpired() {
+        boolean mainCamDelayExpired;
+        boolean optionalCamDelayExpired;
+        boolean cautionMessageDelayStatus;
+        mainCamDelayExpired = mIsCautionMessageDelayExpired;
+        optionalCamDelayExpired = mIsOptCamDelayExpired;
+        TraceLog.log(Log.INFO, TAG, "MainCamDelayExpired: " + mainCamDelayExpired);
+        TraceLog.log(Log.INFO, TAG, "OptionalCamDelayExpired: " + optionalCamDelayExpired);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_DELAY_EXPIRED_FOR_MAIN_CAMERA, mainCamDelayExpired);
+        mLogUtility.info(CAMERA_RVC_FRAGMENT_DELAY_EXPIRED_FOR_OPTIONAL_CAMERA, optionalCamDelayExpired);
+        if (mainCamDelayExpired == true) {
+            cautionMessageDelayStatus = mainCamDelayExpired;
+        } else if (optionalCamDelayExpired == true) {
+            cautionMessageDelayStatus = optionalCamDelayExpired;
+        } else {
+            cautionMessageDelayStatus = false;
+        }
+
+        return cautionMessageDelayStatus;
+    }
+
+    /**
+     * @brief Method to check the current view is VIEW_1 or VIEW_2 or VIEW_5.
+     */
+    public void checkSvcViews() {
+        if (mSvcDisplayView == TRAILER_VIEW_SURROUND  || mSvcDisplayView == TRAILER_VIEW_REAR
+                || mSvcDisplayView == TRAILER_VIEW_RIGHT) {
+            mIsCameraNotInPositionDelayExpired = false;
+        }
+    }
+
+    /**
+     * @brief Method to notify lever position status.
+     * @param status : lever position status of vehicle.
+     */
+    @Override
+    public void notifyLeverPositionChanged(int status) {
+        //CACAQ-22337 : X button on blue screen for SVC
+        //close button is added on ffc blue screen because chattering signals are not received.
+        TraceLog.entryLog();
+        TraceLog.log(Log.INFO, TAG, "notifyLeverPositionChanged: Lever Position : "
+                + status + " SVC_view : " + mSvcDisplayView + " Camera_type : " + mCameraType);
+        mLeverPosition = status;
+        if ((mCameraType == SURROUND_VIEW_CAMERA || mCameraType == TRSC_CVPM || mCameraType == FORWARD_FACING_CAMERA)
+                && mSvcDisplayView == SVC_FORWARD_FACING_VIEW && isCameraUnavailable()) {
+            if (status == CONST_THREE || status == CONST_FOUR || status == CONST_ONE) {
+                mLogUtility.info(CAMERA_RVC_FRAGMENT_LEVER_POSITION, status);
+                mNormalRvcSurfaceHandler.sendEmptyMessage(LEVER_POSITION_CHANGE);
+                TraceLog.log(Log.INFO, TAG, "LEVER_POSITION_CHANGE: " + status);
+            } else {
+                TraceLog.log(Log.INFO, TAG, "LEVER_POSITION_CHANGE_ELSE: " + status);
+            }
+        }
+        TraceLog.exitLog();
+    }
+}

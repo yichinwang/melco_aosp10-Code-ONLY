@@ -1,0 +1,76 @@
+/**
+ * @file      IPersonalAccountModel.java
+ * @brief     Interface between model and presenter.
+ * @copyright COPYRIGHT (C) 2018 MITSUBISHI ELECTRIC CORPORATION
+ *            ALL RIGHTS RESERVED
+ * @author    Vijay Anand R
+ */
+
+package com.mitsubishielectric.ahu.app.phone.domain.model;
+
+import com.mitsubishielectric.ahu.lib.phoneserviceinterface.FavoriteContactData;
+
+import java.util.ArrayList;
+
+/**
+ * @brief Interface used for the communication from PersonalAccount model and presenter.
+ */
+public interface IPersonalAccountModel {
+
+    /**
+     * @brief Method used to set the last viewed tab id.
+     * @param lastViewedTabId : Last viewed tab id.
+     */
+    void setLastViewedTab(int lastViewedTabId);
+
+    /**
+     * @brief Method used to get the last viewed tab id.
+     * @return int : return last viewed tab id.
+     */
+    int getLastViewedTab();
+
+    /**
+     * @brief This method is used to store phone screen data to personal account DB.
+     */
+    void setPersonalAccountData();
+
+    /**
+     * @brief This method is used to get stored phone data from personal account DB.
+     */
+    void getPersonalAccountPhoneData();
+
+    /**
+     * @brief This method is used to get shortcut data corresponds current profile.
+     * @return  ArrayList FavoriteContactData : List of shortcut datas
+     */
+    ArrayList<FavoriteContactData> getPersonalAccountShortcutData();
+
+    /**
+     * @brief This method is used update shortcut data to profile.
+     * @param shortcutId : represents corresponding shortcut id.
+     * @param isAdd : represents need to add/remove data from profile
+     * @param favoriteContactData : represents the shortcut data
+     */
+    void updateShortcut(int shortcutId, boolean isAdd, FavoriteContactData favoriteContactData);
+
+    /**
+     * @brief This method is used to get shortcut data from personal account DB.
+     */
+    void syncPersonalAccountShortcutData();
+
+    /**
+     * @brief This method is used update widget size to profile.
+     * @param shortcutId : represents corresponding shortcut id.
+     * @param isAdd : represents need to add/remove data from profile
+     * @param size : represents the widget size
+     */
+    void updateWidgetSize(int shortcutId, boolean isAdd, String size);
+
+    /**
+     * @brief This method is used get widget size from profile.
+     * @param shortcutId : represents corresponding shortcut id.
+     * @return String  : represents the widget size
+     */
+    String readWidgetSizeFromProfile(int shortcutId);
+
+}

@@ -1,0 +1,258 @@
+/*
+ * Copyright (C) 2016 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.android.bluetooth.avrcpcontroller;
+
+import android.media.MediaMetadata;
+import android.media.session.PlaybackState;
+import android.os.SystemClock;
+import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.PlaybackStateCompat;
+import android.util.Log;
+
+import java.util.Arrays;
+
+/*
+ * Contains information about remote player
+ */
+class AvrcpPlayer {
+    private static final String TAG = "AvrcpPlayer";
+    //private static final boolean DBG = Log.isLoggable(TAG, Log.DEBUG);
+    private static final boolean DBG = true;
+
+    public static final int INVALID_ID = -1;
+
+    public static final int FEATURE_PLAY = 40;
+    public static final int FEATURE_STOP = 41;
+    public static final int FEATURE_PAUSE = 42;
+    public static final int FEATURE_REWIND = 44;
+    public static final int FEATURE_FAST_FORWARD = 45;
+    public static final int FEATURE_FORWARD = 47;
+    public static final int FEATURE_PREVIOUS = 48;
+    public static final int FEATURE_BROWSING = 59;
+    public static final int FEATURE_SEARCHING = 60;
+    public static final int FEATURE_ADD_TO_NOWPLAYING = 61;
+    public static final int FEATURE_NUMBER_OF_ITEMS = 67;
+
+    private int mPlayStatus = PlaybackStateCompat.STATE_NONE;
+    private long mPlayTime = PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN;
+    private long mPlayTimeUpdate = 0;
+    private float mPlaySpeed = 1;
+    private int mId;
+    private String mName = "";
+    private int mPlayerType;
+    private TrackInfo mCurrentTrack = new TrackInfo();
+    private byte[] mPlayerFeatures = new byte[16];
+    private long mAvailableActions = PlaybackStateCompat.ACTION_PREPARE;
+    private PlaybackStateCompat mPlaybackStateCompat;
+    private PlayerApplicationSettings mSupportedPlayerApplicationSettings =
+            new PlayerApplicationSettings();
+    private PlayerApplicationSettings mCurrentPlayerApplicationSettings;
+
+    AvrcpPlayer() {
+        mId = INVALID_ID;
+        //Set Default Actions in case Player data isn't available.
+        mAvailableActions = PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_PLAY
+                | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
+                | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+                | PlaybackStateCompat.ACTION_STOP | PlaybackStateCompat.ACTION_PREPARE;
+        PlaybackStateCompat.Builder playbackStateBuilder = new PlaybackStateCompat.Builder()
+                .setActions(mAvailableActions);
+        mPlaybackStateCompat = playbackStateBuilder.build();
+    }
+
+    AvrcpPlayer(int id, String name, byte[] playerFeatures, int playStatus, int playerType) {
+        mId = id;
+        mName = name;
+        mPlayStatus = playStatus;
+        mPlayerType = playerType;
+        mPlayerFeatures = Arrays.copyOf(playerFeatures, playerFeatures.length);
+        PlaybackStateCompat.Builder playbackStateBuilder = new PlaybackStateCompat.Builder()
+                .setActions(mAvailableActions);
+        mPlaybackStateCompat = playbackStateBuilder.build();
+        updateAvailableActions();
+    }
+
+    public int getId() {
+        return mId;
+    }
+
+    public String getName() {
+        return mName;
+    }
+
+    public void setPlayTime(int playTime) {
+        mPlayTime = playTime;
+        mPlayTimeUpdate = SystemClock.elapsedRealtime();
+        mPlaybackStateCompat = new PlaybackStateCompat.Builder(mPlaybackStateCompat).setState(
+                mPlayStatus, mPlayTime,
+                mPlaySpeed).build();
+    }
+
+    public long getPlayTime() {
+        return mPlayTime;
+    }
+
+    public void setPlayStatus(int playStatus) {
+        mPlayTime += mPlaySpeed * (SystemClock.elapsedRealtime()
+                - mPlaybackStateCompat.getLastPositionUpdateTime());
+        mPlayStatus = playStatus;
+        switch (mPlayStatus) {
+            case PlaybackStateCompat.STATE_STOPPED:
+                mPlaySpeed = 0;
+                break;
+            case PlaybackStateCompat.STATE_PLAYING:
+                mPlaySpeed = 1;
+                break;
+            case PlaybackStateCompat.STATE_PAUSED:
+                mPlaySpeed = 0;
+                break;
+            case PlaybackStateCompat.STATE_FAST_FORWARDING:
+                mPlaySpeed = 3;
+                break;
+            case PlaybackStateCompat.STATE_REWINDING:
+                mPlaySpeed = -3;
+                break;
+        }
+
+        mPlaybackStateCompat = new PlaybackStateCompat.Builder(mPlaybackStateCompat).setState(
+                mPlayStatus, mPlayTime,
+                mPlaySpeed).build();
+    }
+
+    public void setSupportedPlayerApplicationSettings(
+            PlayerApplicationSettings playerApplicationSettings) {
+        mSupportedPlayerApplicationSettings = playerApplicationSettings;
+        updateAvailableActions();
+    }
+
+    public void setCurrentPlayerApplicationSettings(
+            PlayerApplicationSettings playerApplicationSettings) {
+        Log.d(TAG, "Settings changed");
+        mCurrentPlayerApplicationSettings = playerApplicationSettings;
+        MediaSessionCompat session = BluetoothMediaBrowserService.getSession();
+        if (mCurrentPlayerApplicationSettings == null) {
+            session.setRepeatMode(PlaybackStateCompat.REPEAT_MODE_NONE);
+            session.setShuffleMode(PlaybackStateCompat.SHUFFLE_MODE_NONE);
+        } else {
+            session.setRepeatMode(mCurrentPlayerApplicationSettings.getSetting(
+                    PlayerApplicationSettings.REPEAT_STATUS));
+            session.setShuffleMode(mCurrentPlayerApplicationSettings.getSetting(
+                    PlayerApplicationSettings.SHUFFLE_STATUS));
+        }
+    }
+
+
+    public PlayerApplicationSettings getCurrentPlayerApplicationSettings() {
+        Log.d(TAG, "getCurrentPlayerApplicationSettings");
+        return mCurrentPlayerApplicationSettings;
+    }
+
+    public int getPlayStatus() {
+        return mPlayStatus;
+    }
+
+    public boolean supportsFeature(int featureId) {
+        int byteNumber = featureId / 8;
+        byte bitMask = (byte) (1 << (featureId % 8));
+        return (mPlayerFeatures[byteNumber] & bitMask) == bitMask;
+    }
+
+    public boolean supportsSetting(int settingType, int settingValue) {
+        return mSupportedPlayerApplicationSettings.supportsSetting(settingType, settingValue);
+    }
+
+    public boolean isAddToNowPlayingSupported() {
+        return supportsFeature(FEATURE_ADD_TO_NOWPLAYING);
+    }
+
+    public boolean isSearchingSupported() {
+        return supportsFeature(FEATURE_SEARCHING);
+    }
+
+    public boolean isNumberOfItemsSupported() {
+        return supportsFeature(FEATURE_NUMBER_OF_ITEMS);
+    }
+
+    public PlaybackStateCompat getPlaybackState() {
+        if (DBG) {
+            Log.d(TAG, "getPlayBackState state " + mPlayStatus + " time " + mPlayTime);
+        }
+        return mPlaybackStateCompat;
+    }
+
+    public synchronized void updateCurrentTrack(TrackInfo update) {
+        if (update != null) {
+            long trackNumber = update.getTrackNum();
+            mPlaybackStateCompat = new PlaybackStateCompat.Builder(
+                    mPlaybackStateCompat).setActiveQueueItemId(
+                    trackNumber - 1).build();
+
+            String imageLocation = update.getImageLocation();
+            String thumbNailLocation = update.getThumbNailLocation();
+            if (mCurrentTrack.getCoverArtHandle() != null &&
+                mCurrentTrack.getCoverArtHandle().equals(update.getCoverArtHandle())) {
+                imageLocation = mCurrentTrack.getImageLocation();
+                thumbNailLocation = mCurrentTrack.getThumbNailLocation();
+
+                update.updateImageLocation(imageLocation);
+                update.updateThumbNailLocation(thumbNailLocation);
+            }
+        }
+
+        mCurrentTrack = update;
+    }
+
+    public synchronized TrackInfo getCurrentTrack() {
+        return mCurrentTrack;
+    }
+
+    private void updateAvailableActions() {
+        if (supportsFeature(FEATURE_PLAY)) {
+            mAvailableActions = mAvailableActions | PlaybackStateCompat.ACTION_PLAY;
+        }
+        if (supportsFeature(FEATURE_STOP)) {
+            mAvailableActions = mAvailableActions | PlaybackStateCompat.ACTION_STOP;
+        }
+        if (supportsFeature(FEATURE_PAUSE)) {
+            mAvailableActions = mAvailableActions | PlaybackStateCompat.ACTION_PAUSE;
+        }
+        if (supportsFeature(FEATURE_REWIND)) {
+            mAvailableActions = mAvailableActions | PlaybackStateCompat.ACTION_REWIND;
+        }
+        if (supportsFeature(FEATURE_FAST_FORWARD)) {
+            mAvailableActions = mAvailableActions | PlaybackStateCompat.ACTION_FAST_FORWARD;
+        }
+        if (supportsFeature(FEATURE_FORWARD)) {
+            mAvailableActions = mAvailableActions | PlaybackStateCompat.ACTION_SKIP_TO_NEXT;
+        }
+        if (supportsFeature(FEATURE_PREVIOUS)) {
+            mAvailableActions = mAvailableActions | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS;
+        }
+        if (mSupportedPlayerApplicationSettings.supportsSetting(
+                PlayerApplicationSettings.REPEAT_STATUS)) {
+            mAvailableActions |= PlaybackStateCompat.ACTION_SET_REPEAT_MODE;
+        }
+        if (mSupportedPlayerApplicationSettings.supportsSetting(
+                PlayerApplicationSettings.SHUFFLE_STATUS)) {
+            mAvailableActions |= PlaybackStateCompat.ACTION_SET_SHUFFLE_MODE;
+        }
+        mPlaybackStateCompat = new PlaybackStateCompat.Builder(mPlaybackStateCompat)
+                .setActions(mAvailableActions).build();
+
+        if (DBG) Log.d(TAG, "Supported Actions = " + mAvailableActions);
+    }
+}

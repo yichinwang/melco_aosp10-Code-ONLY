@@ -1,0 +1,1 @@
+../../../../../../VehiclePwrMgr/common/include/EHmiEvent.h

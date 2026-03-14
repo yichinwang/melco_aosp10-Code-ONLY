@@ -1,0 +1,1 @@
+../../../../../../VehiclePwrMgr/libvehiclepwr/include/INativeClient.h

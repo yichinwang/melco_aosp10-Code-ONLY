@@ -1,0 +1,16 @@
+/*
+ * COPYRIGHT (C) 2019 MITSUBISHI ELECTRIC CORPORATION
+ * ALL RIGHTS RESERVED
+ */
+
+package com.mitsubishielectric.ahu.appservice.tbm;
+
+public enum ECallRequest{
+    CALL_REQUEST_NO_CALL,
+    CALL_REQUEST_E_CALL,
+    CALL_REQUEST_B_CALL,
+    CALL_REQUEST_B1_CALL,
+    CALL_REQUEST_B2_CALL,
+    CALL_REQUEST_B3_CALL,
+    CALL_REQUEST_IVA_CALL;
+}

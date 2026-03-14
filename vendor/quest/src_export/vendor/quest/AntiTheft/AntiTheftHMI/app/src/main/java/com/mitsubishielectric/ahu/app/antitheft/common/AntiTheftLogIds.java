@@ -1,0 +1,699 @@
+
+/**
+ * @file       AntiTheftServiceLogIds.java
+ * @brief      This class provide Log Ids for AntiTheftService.
+ * @copyright  COPYRIGHT (C) 2018 MITSUBISHI ELECTRIC CORPORATION
+ *             ALL RIGHTS RESERVED
+ * @author     Kumar Abhigyan
+ */
+
+package com.mitsubishielectric.ahu.app.antitheft.common;
+
+public class AntiTheftLogIds {
+
+    /**
+     * Log dog id start from 1100
+     */
+    private static final int HEADER_ID_START = 5100;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_EXTSRVMNGSERVICE_CONNECTED
+     */
+    public static final int ANTITHEFT_SERVICE_EXTSRVMNGSERVICE_CONNECTED = HEADER_ID_START
+            + 1;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_CPUCOMSERVICE_BINDED
+     */
+    public static final int ANTITHEFT_SERVICE_POPUPSERVICEBINDER = HEADER_ID_START
+            + 2;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_CPUCOMSERVICE_FAILED
+     */
+    public static final int ANTITHEFT_SERVICE_CPUCOMSERVICE_FAILED = HEADER_ID_START
+            + 3;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_BINDER_RECEIVED
+     */
+    public static final int ANTITHEFT_SERVICE_BINDER_RECEIVED = HEADER_ID_START
+            + 4;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_EXTSRVMNGSERVICE_DISCONNECTED
+     */
+
+    public static final int ANTITHEFT_SERVICE_EXTSRVMNGSERVICE_DISCONNECTED = HEADER_ID_START
+            + 5;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_ONBIND
+     */
+
+    public static final int ANTITHEFT_SERVICE_ONBIND = HEADER_ID_START
+            + 6;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_ONUNBIND
+     */
+    public static final int ANTITHEFT_SERVICE_ONUNBIND = HEADER_ID_START
+            + 7;
+    /**
+     * Log id for ANTITHEFT_SERVICE_BINDING_SUCCESSFUL
+     */
+    public static final int ANTITHEFT_SERVICE_BINDING_SUCCESSFUL = HEADER_ID_START
+            + 8;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_BINDING_FAILED
+     */
+    public static final int ANTITHEFT_SERVICE_BINDING_FAILED = HEADER_ID_START
+            + 9;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_MEXTSRVMANAGER_ALREADY_INITIALIZED
+     */
+    public static final int ANTITHEFT_SERVICE_MEXTSRVMANAGER_ALREADY_INITIALIZED = HEADER_ID_START
+            + 10;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_ENTERED_ANTITHEFT_CODE_IS_NULL
+     */
+    public static final int ANTITHEFT_SERVICE_ENTERED_ANTITHEFT_CODE_IS_NULL = HEADER_ID_START
+            + 11;
+
+    /**
+     * Log id for  UTIL_RESOURCE_IMAGE
+     */
+    public static final int UTIL_RESOURCE_IMAGE = HEADER_ID_START
+            + 12;
+
+    /**
+     * Log id for ANTITHEFT_MODEL_CHECKANTITHEFTCODE_SERVICE_NULL
+     */
+    public static final int ANTITHEFT_MODEL_CHECKANTITHEFTCODE_SERVICE_NULL = HEADER_ID_START
+            + 13;
+
+    /**
+     * Log id for ANTITHEFT_MODEL_SHOWPOPUP_NOSTATUS
+     */
+    public static final int ANTITHEFT_MODEL_SHOWPOPUP_NOSTATUS = HEADER_ID_START
+            + 14;
+    /**
+     * Log id for ANTITHEFT_MODEL_SHOWPOPUP_NOSTATUS
+     */
+    public static final int ANTITHEFT_MANAGER_NULL_RESPONSE_VCPU = HEADER_ID_START
+            + 15;
+    /**
+     * Log id for ANTITHEFT_POPUPRECEIVER_INSIDE_POPUP_LISTNER
+     */
+    public static final int ANTITHEFT_POPUPRECEIVER_INSIDE_POPUP_LISTNER = HEADER_ID_START
+            + 16;
+
+    /**
+     * Log id for ANTITHEFT_POPUPRECEIVER_POPUP_CANCEL_FAILED
+     */
+    public static final int ANTITHEFT_POPUPRECEIVER_POPUP_CANCEL_FAILED = HEADER_ID_START
+            + 17;
+
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_EXTPOPUPNOTIFICATIONLISTENER_NULL
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_EXTPOPUPNOTIFICATIONLISTENER_NULL = HEADER_ID_START
+            + 18;
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_SHOW_POPUP_EXCEPTION
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_SHOW_POPUP_EXCEPTION = HEADER_ID_START
+            + 19;
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_CANCEL_POPUP_EXCEPTION
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_CANCEL_POPUP_EXCEPTION = HEADER_ID_START
+            + 20;
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_UPDATE_POPUP_EXCEPTION
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_UPDATE_POPUP_EXCEPTION = HEADER_ID_START
+            + 21;
+
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_ADDOBSERVER_NULL
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_ADDOBSERVER_NULL = HEADER_ID_START
+            + 22;
+
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_ADDOBSERVER_EXCEPTION
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_ADDOBSERVER_EXCEPTION = HEADER_ID_START
+            + 23;
+
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_REMOVEOBSERVER
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_REMOVEOBSERVER = HEADER_ID_START
+            + 24;
+
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_REMOVE_OBSERVER_EXCEPTION
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_REMOVE_OBSERVER_EXCEPTION = HEADER_ID_START
+            + 25;
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_INTENT_NUlog(LL
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_INTENT_NULL = HEADER_ID_START
+            + 26;
+
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_POPUP_SERVICE_BINDER
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_POPUP_SERVICE_BINDER_NULL = HEADER_ID_START
+            + 27;
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_POPUP_SERVICE_BINDER
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_POPUP_SERVICE_BINDER = HEADER_ID_START
+            + 28;
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_CLICKINTENT
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_CLICKINTENT = HEADER_ID_START
+            + 29;
+
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_REGISTERINTENT_EXCEPTION
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_REGISTERINTENT_EXCEPTION = HEADER_ID_START
+            + 30;
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_REGISTERINTENT_CLICKINTENTLIST
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_REGISTERINTENT_CLICKINTENTLIST = HEADER_ID_START
+            + 31;
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_REGISTERINTENT_LIST_EXCEPTION
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_REGISTERINTENT_LIST_EXCEPTION = HEADER_ID_START
+            + 32;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTRESPONSESTRUCTURE_GETRESULT
+     */
+    public static final int ANTITHEFT_ANTITHEFTRESPONSESTRUCTURE_GETRESULT = HEADER_ID_START
+            + 33;
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTRESPONSESTRUCTURE_GETSTATUS
+     */
+    public static final int ANTITHEFT_ANTITHEFTRESPONSESTRUCTURE_GETSTATUS = HEADER_ID_START
+            + 34;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_EXTPOPUPNOTIFICATIONLISTENER
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_EXTPOPUPNOTIFICATIONLISTENER = HEADER_ID_START
+            + 35;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_ICPUCOMSERVICELISTENER_SUBCOMMAND
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_ICPUCOMSERVICELISTENER_SUBCOMMAND = HEADER_ID_START
+            + 36;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_ICPUCOMSERVICELISTENER_COMMAND
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_ICPUCOMSERVICELISTENER_COMMAND = HEADER_ID_START
+            + 37;
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_SETANTITHEFT_NOEVENT_LISTENER
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_CANCELTIMER = HEADER_ID_START
+            + 38;
+
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_SENDCOMMAND
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_SENDCOMMAND = HEADER_ID_START
+            + 39;
+
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_SENDCOMMAND_INVALID_CPUCOMMAND
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_SENDCOMMAND_INVALID_CPUCOMMAND = HEADER_ID_START
+            + 40;
+
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_CPUCOMMANAGER_GETINSTANCE
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_CPUCOMMANAGER_GETINSTANCE = HEADER_ID_START
+            + 41;
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_SUBSCRIBE_CPUCOMMANAGER
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_SUBSCRIBE_CPUCOMMANAGER = HEADER_ID_START
+            + 42;
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_SUBSCRIBELIST_CPUCOMMANAGER
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_SUBSCRIBELIST_CPUCOMMANAGER = HEADER_ID_START
+            + 43;
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_SUBSCRIBEERROR
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_SUBSCRIBEERROR = HEADER_ID_START
+            + 44;
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_UNSUBSCRIBE
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_UNSUBSCRIBE = HEADER_ID_START
+            + 45;
+
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_SETCPUCOMBINDER_CPUCOMSERVICEBINDER
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_SETCPUCOMBINDER_CPUCOMSERVICEBINDER = HEADER_ID_START
+            + 46;
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_SETCPUCOMBINDER_CPUCOMSERVICEBINDER_NULL
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_SETCPUCOMBINDER_CPUCOMSERVICEBINDER_NULL = HEADER_ID_START
+            + 47;
+
+    /**
+     * Log id for KEYPADFRAGMENT_ONCLICK
+     */
+    public static final int KEYPADFRAGMENT_ONCLICK = HEADER_ID_START
+            + 48;
+
+    /**
+     * Log id for KEYPADFRAGMENT_ADDNUMBER_ISAUTOFILLED
+     */
+    public static final int KEYPADFRAGMENT_ADDNUMBER_ISAUTOFILLED = HEADER_ID_START
+            + 49;
+
+    /**
+     * Log id for KEYPADFRAGMENT_ADDNUMBER_VALIDATION
+     */
+    public static final int KEYPADFRAGMENT_ADDNUMBER_VALIDATION = HEADER_ID_START
+            + 50;
+
+    /**
+     * Log id for UTIL_PACKAGE
+     */
+    public static final int UTIL_PACKAGE = HEADER_ID_START
+            + 51;
+
+    /**
+     * Log id for UTIL_RESOURCE
+     */
+    public static final int UTIL_RESOURCE = HEADER_ID_START
+            + 52;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTRESPONSESTRUCTURE_GETREMAININGTIME
+     */
+    public static final int ANTITHEFT_ANTITHEFTRESPONSESTRUCTURE_GETREMAININGTIME = HEADER_ID_START
+            + 53;
+
+    /**
+     * Log id for ANTITHEFTSERVICE_STARTACTIVITY
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_STARTACTIVITY = HEADER_ID_START
+            + 54;
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTSERVICE_ONCREATE
+     */
+    public static final int ANTITHEFT_ANTITHEFTSERVICE_ONCREATE = HEADER_ID_START
+            + 55;
+
+    /**
+     * Log id for ANTITHEFTCPUCOMMANAGER_SENDCOMMAND_SUBCOMMAND
+     */
+    public static final int ANTITHEFTCPUCOMMANAGER_SENDCOMMAND_SUBCOMMAND = HEADER_ID_START
+            + 56;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_NOTIFYSTATEOFF_LISTENER
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_NOTIFYSTATEOFF_LISTENER = HEADER_ID_START
+            + 57;
+
+    /**
+     * Log id for ANTITHEFTMAINACTIVITY_ONCREATE
+     */
+    public static final int ANTITHEFTMAINACTIVITY_ONCREATE = HEADER_ID_START
+            + 58;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTRESPONSESTRUCTURE_DATALENGTH
+     */
+    public static final int ANTITHEFT_ANTITHEFTRESPONSESTRUCTURE_DATALENGTH = HEADER_ID_START
+            + 59;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_ONRECEIVECOMMAND
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_ONRECEIVECOMMAND = HEADER_ID_START
+            + 60;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_ONRECEIVECOMMAND_STATUS
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_ONRECEIVECOMMAND_STATUS = HEADER_ID_START
+            + 61;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_UPDATEMENUBAR
+     */
+    public static final int ANTITHEFT_SERVICE_UPDATEMENUBAR = HEADER_ID_START
+            + 62;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_ISM_BINDING_SUCCESSFUL
+     */
+    public static final int ANTITHEFT_SERVICE_ISM_BINDING_SUCCESSFUL = HEADER_ID_START
+            + 63;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_ISM_BINDING_SUCCESSFUL
+     */
+    public static final int ANTITHEFT_SERVICE_ISM_BINDING_FAILED = HEADER_ID_START
+            + 64;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_ONISSTATECHANGE
+     */
+    public static final int ANTITHEFT_SERVICE_ONISSTATECHANGE = HEADER_ID_START
+            + 65;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_ISMSERVICE_CONNECTED
+     */
+    public static final int ANTITHEFT_SERVICE_ISMSERVICE_CONNECTED = HEADER_ID_START
+            + 66;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_ISMSERVICE_NULL
+     */
+    public static final int ANTITHEFT_SERVICE_ISMSERVICE_NULL = HEADER_ID_START
+            + 67;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_ISMSERVICE_DISCONNECTED
+     */
+    public static final int ANTITHEFT_SERVICE_ISMSERVICE_DISCONNECTED = HEADER_ID_START
+            + 68;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_LAUNCH_APP_DRAWER
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_LAUNCH_APP_DRAWER = HEADER_ID_START
+            + 69;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_CAR_LINE_VALUE
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_CAR_LINE_VALUE = HEADER_ID_START
+            + 70;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_CAR_LINE_VALUE
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_CAR_LINE_NOT_FIAT = HEADER_ID_START
+            + 71;
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_NOTIFYSTATEOFF_POPUPID
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_NOTIFYSTATEOFF_POPUPID = HEADER_ID_START
+            + 72;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_NOTIFYSTATEOFF
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_NOTIFYSTATEOFF = HEADER_ID_START
+            + 73;
+
+    /**
+     * Log id for ANTITHEFT_FRAGMENT_ONDESTROY
+     */
+    public static final int ANTITHEFT_FRAGMENT_ONDESTROY = HEADER_ID_START
+            + 74;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_SHOWRESTRICTEDPOPUP
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_SHOWRESTRICTEDPOPUP = HEADER_ID_START
+            + 75;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_STACKCHANGE_TOP_ACTIVITY_NAME
+     */
+    public static final int ANTITHEFT_SERVICE_STACKCHANGE_TOP_ACTIVITY_NAME = HEADER_ID_START
+            + 76;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_STACKCHANGE_TOP_ACTIVITY_NAME
+     */
+    public static final int ANTITHEFT_SERVICE_CHECKSTACKCHANGE_STATE_OFF = HEADER_ID_START
+            + 77;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_CAR_LINE_VALUE
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_CAR_LINE_NOT_CHRYSLER = HEADER_ID_START
+            + 78;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_STACKCHANGE_TOP_ACTIVITY_NAME
+     */
+    public static final int ANTITHEFT_SERVICE_ONSTACKCHANGE = HEADER_ID_START
+            + 79;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTSERVICE_ONDESTROY
+     */
+    public static final int ANTITHEFT_ANTITHEFTSERVICE_ONDESTROY = HEADER_ID_START
+            + 80;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTFRAGMENT_ONCLOSE
+     */
+    public static final int ANTITHEFT_ANTITHEFTFRAGMENT_ONCLOSE = HEADER_ID_START
+            + 81;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMODEL_LAUNCHAPPDRAWER_MANAGERISNULL
+     */
+    public static final int ANTITHEFT_ANTITHEFTMODEL_LAUNCHAPPDRAWER_MANAGERISNULL = HEADER_ID_START
+            + 82;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMODEL_LAUNCHAPPDRAWER_MANAGERISNULL
+     */
+    public static final int ANTITHEFT_ANTITHEFTMODEL_SERVICE_IS_NULL = HEADER_ID_START
+            + 83;
+
+    /**
+     * Log id for ANTITHEFT_ISMMANAGER_GETSTATE_EXCEPTION
+     */
+    public static final int ANTITHEFT_ISMMANAGER_GETSTATE_EXCEPTION = HEADER_ID_START
+            + 84;
+
+    /**
+     * Log id for ANTITHEFT_MANAGER_SHOWPOPUP_RECEIPT_NUMBER
+     */
+    public static final int ANTITHEFT_MANAGER_SHOWPOPUP_RECEIPT_NUMBER = HEADER_ID_START
+            + 85;
+
+    /**
+     * Log id for ANTITHEFT_MANAGER_CANCEL_POPUP
+     */
+    public static final int ANTITHEFT_MANAGER_CANCEL_POPUP = HEADER_ID_START
+            + 86;
+
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_SHOW_POPUP
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_SHOW_POPUP = HEADER_ID_START
+            + 87;
+    /**
+     * Log id for ANTITHEFT_MANAGER_IS_PROCCESSING
+     */
+    public static final int ANTITHEFT_MANAGER_IS_PROCCESSING = HEADER_ID_START
+            + 88;
+
+    /**
+     * Log id for UTIL_RESOURCE_IMAGE_NO_SUCH_FIELD_ERROR
+     */
+    public static final int UTIL_RESOURCE_IMAGE_NO_SUCH_FIELD_ERROR = HEADER_ID_START
+            + 89;
+
+    /**
+     * Log id for UTIL_RESOURCE_IMAGE_NO_SUCH_FIELD_ERROR
+     */
+    public static final int UTIL_RESOURCE_STRING_NO_SUCH_FIELD_ERROR = HEADER_ID_START
+            + 90;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_COMPONENTNAME
+     */
+    public static final int ANTITHEFT_SERVICE_COMPONENTNAME = HEADER_ID_START
+            + 91;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_VEHICLECONFIG_READER_BINDER
+     */
+    public static final int ANTITHEFT_SERVICE_VEHICLECONFIG_READER_BINDER = HEADER_ID_START
+            + 92;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_VEHICLECONFIG_WRITER_BINDER
+     */
+    public static final int ANTITHEFT_SERVICE_VEHICLECONFIG_WRITER_BINDER = HEADER_ID_START
+            + 93;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_CPU_COM_SERVICE_BINDER
+     */
+    public static final int ANTITHEFT_SERVICE_CPU_COM_SERVICE_BINDER = HEADER_ID_START
+            + 94;
+
+    /**
+     * Log id for ANTITHEFT_VEHICLE_CONFIG_MANAGER_SET_VEHICLECONFIG_READER_BINDER_NULL_BINDER
+     */
+    public static final int ANTITHEFT_VEHICLE_CONFIG_MANAGER_SET_VEHICLECONFIG_READER_BINDER_NULL_BINDER
+            = HEADER_ID_START + 95;
+
+    /**
+     * Log id for ANTITHEFT_VEHICLE_CONFIG_MANAGER_SET_VEHICLECONFIG_WRITER_BINDER_NULL_BINDER
+     */
+    public static final int ANTITHEFT_VEHICLE_CONFIG_MANAGER_SET_VEHICLECONFIG_WRITER_BINDER_NULL_BINDER
+            = HEADER_ID_START + 96;
+
+    /**
+     * Log id for ANTITHEFT_VEHICLE_CONFIG_MANAGER_SET_VEHICLECONFIG_WRITER_BINDER_NULL_BINDER
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_DISABLE_MENU_ITEM_CALL
+            = HEADER_ID_START + 97;
+
+    /**
+     * Log id for ANTITHEFT_VEHICLE_CONFIG_MANAGER_SET_VEHICLECONFIG_WRITER_BINDER_NULL_BINDER
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_ENABLE_MENU_ITEM_CALL
+            = HEADER_ID_START + 98;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_UPDATE_POPUP_INVALID_RECIEPT_NO
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_UPDATE_POPUP_INVALID_RECIEPT_NO
+            = HEADER_ID_START + 99;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_UPDATE_POPUP_SUCCESS
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_UPDATE_POPUP_SUCCESS
+
+            = HEADER_ID_START + 100;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_UPDATE_POPUP_FAIL
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_UPDATE_POPUP_FAIL
+
+            = HEADER_ID_START + 101;
+
+    /**
+     * Log id for ANTITHEFT_ANTITHEFTMANAGER_CANCEL_RESTRICTED_POPUP
+     */
+    public static final int ANTITHEFT_ANTITHEFTMANAGER_CANCEL_RESTRICTED_POPUP
+
+            = HEADER_ID_START + 102;
+
+    /**
+     * Log id for ANTITHEFT_SERVICE_START_ANTITHEFT_INITIATED
+     */
+    public static final int ANTITHEFT_SERVICE_START_ANTITHEFT_INITIATED
+
+            = HEADER_ID_START + 103;
+    /**
+     * Log id for ANTITHEFT_SERVICE_ON_START_CMD
+     */
+    public static final int ANTITHEFT_SERVICE_ON_START_CMD
+
+            = HEADER_ID_START + 104;
+
+    /**
+     * Log id for ANTITHEFT_CANCEL_POPUP
+     */
+    public static final int ANTITHEFT_CANCEL_POPUP
+
+            = HEADER_ID_START + 105;
+
+    /**
+     * Log id for ANTITHEFT_MANAGER_CLOSE_ACTIVITY_CALLED
+     */
+    public static final int ANTITHEFT_MANAGER_CLOSE_ACTIVITY_CALLED
+
+            = HEADER_ID_START + 106;
+
+    /**
+     * Log id for ANTITHEFT_FRAGMENT_REINITIATEUI_CALLED
+     */
+    public static final int ANTITHEFT_FRAGMENT_REINITIATEUI_CALLED = HEADER_ID_START
+            + 107;
+
+    /**
+     * Log id for ANTITHEFT_MANAGER_REINITIATEUI_CALLED
+     */
+    public static final int ANTITHEFT_MANAGER_REINITIATEUI_CALLED = HEADER_ID_START
+            + 108;
+
+    /**
+     * Log id for ANTITHEFT_FRAGMENT_REINITIATED
+     */
+    public static final int ANTITHEFT_FRAGMENT_REINITIATED = HEADER_ID_START
+            + 109;
+
+    /**
+     * Log id for ANTITHEFT_FRAGMENT_CHANGE_KEYPAD_STATE
+     */
+    public static final int ANTITHEFT_FRAGMENT_CHANGE_KEYPAD_STATE  = HEADER_ID_START
+            + 110;
+
+
+    /**
+     * Log id for ANTITHEFT_POPUPCONTROLMANAGER_CANCEL_POPUP
+     */
+    public static final int ANTITHEFT_POPUPCONTROLMANAGER_CANCEL_POPUP = HEADER_ID_START + 111;
+
+    /**
+     * Log id for ANTITHEFT_FRAGMENT_ONCREATEVIEW
+     */
+    public static final int ANTITHEFT_FRAGMENT_ONCREATEVIEW = HEADER_ID_START + 112;
+
+    /**
+     * Log id for ANTITHEFT_FRAGMENT_ONSTART
+     */
+    public static final int ANTITHEFT_FRAGMENT_ONSTART = HEADER_ID_START + 113;
+
+    /**
+     * Log id for ANTITHEFT_FRAGMENT_ONRESUME
+     */
+    public static final int ANTITHEFT_FRAGMENT_ONRESUME = HEADER_ID_START + 114;
+
+    /**
+     * @brief private constructer
+     */
+    private AntiTheftLogIds(){
+        /**
+         * this is a private constructer
+         */
+    }
+
+
+}
+
+

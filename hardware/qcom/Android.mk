@@ -1,0 +1,1 @@
+../../vendor/melco/efw/device/r1l_refresh_emu/disable_qcom.mk

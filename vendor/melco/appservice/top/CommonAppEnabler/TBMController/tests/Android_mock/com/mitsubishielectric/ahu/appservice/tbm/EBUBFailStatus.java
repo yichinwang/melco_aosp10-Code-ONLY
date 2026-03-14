@@ -1,0 +1,13 @@
+/*
+ * COPYRIGHT (C) 2019 MITSUBISHI ELECTRIC CORPORATION
+ * ALL RIGHTS RESERVED
+ */
+
+package com.mitsubishielectric.ahu.appservice.tbm;
+
+public enum EBUBFailStatus {
+    BUB_FAIL_STATUS_NO_FAIL,
+    BUB_FAIL_STATUS_MAINTENANCE_FAIL,
+    BUB_FAIL_STATUS_DOWN_FAIL,
+    BUB_FAIL_STATUS_DEFAULT;
+}

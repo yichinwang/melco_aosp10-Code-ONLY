@@ -1,0 +1,1 @@
+../../../../../../../lidDataProviderInterface/java/com/mitsubishielectric/ahu/appservice/liddataproviderinterface/LidMatchCheckResult.java
